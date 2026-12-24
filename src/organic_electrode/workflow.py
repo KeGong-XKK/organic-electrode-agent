@@ -68,7 +68,18 @@ def discover(run):
         rejected.extend(bad)
         truncated[side] = limited
     save_json(run / "discovery-rejections.json", rejected)
-    save_json(run / "discovery-report.json", {"truncated": truncated, "counts": {k: len(v) for k,v in result.items()}})
+    diversity = {}
+    for side, rows in result.items():
+        inp = task["components"][side]["input"]
+        entries = inp.get("items", []) if inp.get("mode") == "list" else [inp]
+        diversity[side] = {
+            "molecules": len(rows),
+            "scaffolds": len({scaffold(row["smiles"]) for row in rows}),
+            "selection": "user_supplied_order" if all(entry.get("mode") == "smiles" for entry in entries)
+            else "diverse_scaffold_and_fingerprint",
+        }
+    save_json(run / "discovery-report.json", {"truncated": truncated, "counts": {k: len(v) for k, v in result.items()},
+                                              "diversity": diversity})
     need(all(result.values()), "No valid monomers on one or both sides; inspect discovery report")
     save_json(run / "monomers.json", result)
     return result

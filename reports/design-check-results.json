@@ -5,7 +5,7 @@
     {
       "name": "pytest_suite",
       "status": "passed",
-      "detail": "50 passed"
+      "detail": "53 passed"
     },
     {
       "name": "validate_design_examples",
@@ -16,6 +16,11 @@
       "name": "package_install_and_module_entry",
       "status": "passed",
       "detail": "pip install into clean target; python -m organic_electrode capabilities"
+    },
+    {
+      "name": "candidate_diversity_selection",
+      "status": "passed",
+      "detail": "Murcko scaffold coverage + Morgan max-min Tanimoto selection; tests/test_discovery.py and live PubChem 5/5 distinct scaffolds"
     },
     {
       "name": "pubchem_live_small_scale",

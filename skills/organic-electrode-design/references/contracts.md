@@ -15,7 +15,7 @@
 | `components.a/b.role` | 分别为 `dianhydride` / `diamine` |
 | `components.a/b.input` | `name`、`smiles`、`cid`、`class` 配非空 `value`，或 `list` 配 `items`（每项为 name/smiles/cid/class）；类别查询支持 `aromatic_primary_diamine`、`primary_diamine`、`cyclic_dianhydride` |
 | `components.a/b.max_candidates` | 每侧通过过滤后的候选上限，正整数；应配合用户要求的构建分子数设置，不能只填示例值 |
-| `discovery` | 省略时补默认：`provider=pubchem`、`max_requests=100`、`max_retries=3`、`use_cache=true`；记录截断与失败 |
+| `discovery` | 省略时补默认：`provider=pubchem`、`max_requests=100`、`max_retries=3`、`use_cache=true`；记录截断与失败。PubChem 结果超过候选上限时按 Murcko 骨架覆盖 + Morgan 指纹最大最小 Tanimoto 距离选多样性子集（`discovery-report.json` 记录 `diversity` 骨架数）；用户显式 SMILES 清单保持原顺序 |
 | `model` | 当前仅 `ab-nh-ch-capped-v1`：A–B，二酐侧 N–H、二胺侧 C–H；字段 `template`、`stereochemistry`（仅 `preserve_and_flag_unspecified`）、`max_products_per_pair`（默认 32）、`num_conformers`（默认 10）、`seed`（默认 12020）。`auto`/`hybrid` 时 template 可自动推断；其余字段缺失需显式给出或 `allow_template_defaults=true` |
 | `quantum` | `method`（默认 B3LYP）、`basis`（Def2SVP）、`dispersion`（GD3BJ/None）、`solvation`（`{"model": "SMD"\|"PCM", "solvent": "..."}` 或 null）、`charge`、`multiplicity`、`optimization_max_cycles`、`frequency`。首版仅接受 `charge=0, multiplicity=1, frequency=false`；缺失字段需显式给出或允许模板默认值 |
 | `budget` | `max_candidates`：用户要求构建的去重后候选分子总数，**必须由用户明确指定，无隐式默认值**；`max_job_submissions`、`max_concurrent_jobs`（正整数）；`max_retries_per_molecule`（非负整数）。重试计入总预算；并发不得超过总提交预算。若用户只说了“计算 N 个分子”，Agent 必须澄清这是构建数还是 Gaussian 提交数 |

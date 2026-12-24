@@ -51,6 +51,8 @@ Agent 负责理解、路由和解释；结构编辑、预算、提交去重和�
 
 每次检索保存请求参数、请求时间、响应摘要和原始响应文件。候选保存数据库 ID、结构、来源 URL、首次出现时间和查询 ID；同结构来自多个来源时保留全部来源。固定请求预算、结果数量上限、重试次数和退避；遇到服务端截断或本地上限时报告 `truncated=true`。网络错误与合法零结果分别记录。缓存不得伪装成新检索。
 
+数据库检索结果的有效候选多于用户指定构建数量时，不按 PubChem 返回顺序简单截取前 N 个：`select_diverse()` 先为每个不同的 Murcko 骨架选取代表分子，再按 Morgan 指纹最大最小 Tanimoto 距离（最远点采样）补足剩余名额，尽量覆盖不同骨架与结构类型；选中的数量不足时仍报告 `truncated=true`，`discovery-report.json` 记录入选分子数与骨架数。用户自己显式给出的 SMILES 清单则保持原顺序截取。
+
 ## 4. 状态与恢复
 
 使用每次运行独立的 SQLite 数据库（`state.sqlite`，单行 JSON 状态），通过跨平台协调锁 `.coordinator.lock` 串行化公共命令；高并发计算由调度器承担。候选状态：`discovered → validated → constructed → geometry_ready → input_ready`，各阶段失败记录为 `rejected` 并附原因/证据，不静默跳过。

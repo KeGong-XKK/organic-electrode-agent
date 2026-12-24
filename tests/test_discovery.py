@@ -2,8 +2,9 @@ import json
 
 import pytest
 
+from organic_electrode.chemistry import scaffold
 from organic_electrode.common import WorkflowError
-from organic_electrode.discovery import PubChem, discover_component
+from organic_electrode.discovery import PubChem, discover_component, select_diverse
 
 
 class StubPubChem:
@@ -84,3 +85,45 @@ def test_pubchem_rejects_unknown_class_query(tmp_path):
                      opener=lambda *a, **k: (_ for _ in ()).throw(AssertionError("network must not be called")))
     with pytest.raises(WorkflowError, match="Unsupported class query"):
         client.resolve({"mode": "class", "value": "unknown_class"}, 10)
+
+
+def source(sid):
+    return {"provider": "pubchem", "source_id": sid, "source_kind": "database_record"}
+
+
+def test_select_diverse_prefers_scaffold_coverage_over_input_order():
+    smiles = [
+        "Nc1ccc(N)cc1", "Nc1cccc(N)c1", "Nc1ccccc1N", "Cc1cc(N)ccc1N",
+        "NCCN", "Nc1ncc(N)cc1", "Nc1ccc2cc(N)ccc2c1", "Nc1ccc(-c2ccc(N)cc2)cc1",
+        "Nc1ccc(Oc2ccc(N)cc2)cc1",
+    ]
+    records = [{"smiles": value, "source": source(index)} for index, value in enumerate(smiles)]
+    selected = select_diverse(records, 4)
+    assert len(selected) == 4
+    assert len({scaffold(row["smiles"]) for row in selected}) == 4
+    assert [row["smiles"] for row in selected] != smiles[:4]
+
+
+def test_discover_component_uses_diverse_selection_for_database_results():
+    values = [
+        "Nc1ccc(N)cc1", "Nc1cccc(N)c1", "Nc1ccccc1N",
+        "Nc1ncc(N)cc1", "Nc1ccc2cc(N)ccc2c1", "Nc1ccc(-c2ccc(N)cc2)cc1",
+    ]
+    records = [{"smiles": value, "source": source(index)} for index, value in enumerate(values)]
+    client = StubPubChem({"aromatic_primary_diamine": (records, False)})
+    accepted, rejected, truncated = discover_component(diamine_component(max_candidates=3), client)
+    assert len(accepted) == 3 and truncated is True
+    assert len({scaffold(row["smiles"]) for row in accepted}) == 3
+    assert [row["smiles"] for row in accepted] != values[:3]
+
+
+def test_discover_component_preserves_user_smiles_order_when_over_cap():
+    values = ["NCCN", "Nc1ccc(N)cc1", "Nc1ncc(N)cc1"]
+    component = {
+        "role": "diamine",
+        "input": {"mode": "list", "items": [{"mode": "smiles", "value": value} for value in values]},
+        "max_candidates": 2,
+    }
+    accepted, rejected, truncated = discover_component(component, StubPubChem({}))
+    assert [row["smiles"] for row in accepted] == values[:2]
+    assert truncated is True

@@ -96,7 +96,7 @@ oea run examples/minimal-auto.json --output runs/demo
 检查结果：
 
 - `runs/demo/resolution-report.json`：哪些字段是用户指定、自动推断或模板默认值。
-- `runs/demo/discovery-report.json` / `discovery-rejections.json`：检索数量、截断标记、被拒绝结构。
+- `runs/demo/discovery-report.json` / `discovery-rejections.json`：检索数量、截断标记、被拒绝结构；`diversity` 字段记录每侧入选分子数和覆盖的骨架数。PubChem 数据库结果超过候选上限时，会先覆盖不同 Murcko 骨架，再按 Morgan 指纹最大最小 Tanimoto 距离（最远点采样）补足，不会只取 PubChem 前几个结果；用户自己提供的 SMILES 清单保持原顺序。
 - `runs/demo/build-report.json` / `build-rejections.json`：候选数、分组、失败原因。
 - `runs/demo/geometry-report.json`：构象生成成功/失败。
 - `runs/demo/initial-selection.json`：多样性初始集。

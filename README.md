@@ -6,7 +6,7 @@ GitHub 仓库：<https://github.com/KeGong-XKK/organic-electrode-agent>
 
 输入二酐（A）和二胺（B）两类单体，工具会自动完成：
 
-1. 去 PubChem 联网搜索符合条件的候选分子（也可以直接给 SMILES 或名称）；
+1. 去 PubChem 联网搜索符合条件的候选分子（也可以直接给 SMILES 或名称）；当符合条件的分子多于要构建的数量时，会按不同骨架类型和结构指纹多样性挑选，尽量覆盖不同类型；
 2. 构建 A–B 有限分子模型、生成三维构象和 Gaussian 输入文件；
 3. 调用 Gaussian 计算 HOMO–LUMO gap，并用主动学习筛选低 gap 候选（默认 Ridge、Tanimoto-KRR、Random Forest、Extra Trees 四种算法）。
 
@@ -167,6 +167,7 @@ oea literature examples/literature-example.json --output runs/lit-demo
 ## 重要说明
 
 - 要构建的候选分子数由用户明确指定（`budget.max_candidates`），程序不会自行猜测；“构建分子数”和“Gaussian 提交次数预算”是两回事，后者由 `budget.max_job_submissions` 控制。
+- PubChem 数据库检索结果多于构建数量时，会按不同骨架类型（Murcko 骨架）+ Morgan 指纹多样性挑选，而不是简单取前几个；用户自己列出的 SMILES 清单保持原顺序。
 - 当前只支持一个已验证的封端模型 `ab-nh-ch-capped-v1`（二酐侧 N–H，二胺侧 C–H）；其他连接方式会明确拒绝。
 - 默认四算法；用户指定算法列表时只运行指定算法。至少 10 个有效标签且至少 2 个骨架分组才会训练。
 - 仅支持中性闭壳层单重态和单段几何优化；未做频率计算时 `minimum_verified=false`。

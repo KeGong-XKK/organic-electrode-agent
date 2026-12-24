@@ -113,6 +113,8 @@ Or `oea run task.json --output runs/name` (prepares only unless `--execute` is s
 
 Inspect `discovery-report.json`, `build-report.json`, `geometry-report.json`, rejection files and `resolution-report.json`. Report truncation, rejected monomers/products, and origin of inferred fields. If discovery fails due to network, report it as failed/deferred, not an empty successful search.
 
+When PubChem database results contain more valid monomers than the requested build count, the engine does not simply take the first records: it selects a diverse subset covering distinct Murcko scaffolds and maximizing fingerprint dissimilarity (max-min Tanimoto), and records molecule/scaffold counts under `discovery-report.json["diversity"]`. User-supplied SMILES lists keep their given order. Report the scaffold coverage and any truncation to the user so they know what types were covered.
+
 Execution (only after the user authorizes and environment passes `doctor`):
 
 ```bash

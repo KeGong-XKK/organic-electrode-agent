@@ -6,8 +6,79 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
+import numpy as np
+from rdkit import Chem, DataStructs
+from rdkit.Chem import rdFingerprintGenerator
+from rdkit.Chem.Scaffolds import MurckoScaffold
+
 from .chemistry import validate_monomer
 from .common import digest, now, read_json, save_json, need, WorkflowError
+
+DIVERSITY_FP = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048, includeChirality=True)
+
+
+def scaffold_key(smiles):
+    mol = Chem.MolFromSmiles(smiles)
+    need(mol is not None, "invalid_smiles")
+    scaffold = MurckoScaffold.MurckoScaffoldSmiles(mol=mol)
+    return "ring:" + scaffold if scaffold else "acyclic"
+
+
+def select_diverse(records, limit, smiles_key="smiles"):
+    """Pick up to ``limit`` records: one per ring scaffold first, then max-min Tanimoto.
+    Deterministic for a given input order; falls back to the input order when no selection is needed.
+    """
+    records = list(records)
+    if len(records) <= limit:
+        return records
+    fingerprints = []
+    groups = {}
+    for record in records:
+        mol = Chem.MolFromSmiles(record[smiles_key])
+        if mol is None:
+            continue
+        index = len(fingerprints)
+        fingerprints.append(DIVERSITY_FP.GetFingerprint(mol))
+        groups.setdefault(scaffold_key(record[smiles_key]), []).append(index)
+    count = len(fingerprints)
+    if count <= limit:
+        return [record for record in records if Chem.MolFromSmiles(record[smiles_key]) is not None]
+    similarity = np.zeros((count, count), dtype=np.float32)
+    for index in range(count):
+        similarity[index] = DataStructs.BulkTanimotoSimilarity(fingerprints[index], fingerprints)
+    representatives = []
+    for members in groups.values():
+        if len(members) == 1:
+            representatives.append(members[0])
+        else:
+            block = similarity[np.ix_(members, members)]
+            representatives.append(members[int(np.argmax(block.sum(axis=1)))])
+    selected = []
+    chosen = np.zeros(count, dtype=bool)
+
+    def add(index):
+        selected.append(index)
+        chosen[index] = True
+
+    def fill(candidates):
+        if not selected:
+            candidate_array = np.asarray(candidates, dtype=int)
+            block = similarity[np.ix_(candidate_array, candidate_array)]
+            add(int(candidate_array[int(np.argmax(block.sum(axis=1)))]))
+        while len(selected) < limit:
+            available = [index for index in candidates if not chosen[index]]
+            if not available:
+                break
+            max_similarity = similarity[np.ix_(available, selected)].max(axis=1)
+            add(available[int(np.argmin(max_similarity))])
+
+    if len(representatives) >= limit:
+        fill(sorted(representatives))
+    else:
+        for index in sorted(representatives):
+            add(index)
+        fill([index for index in range(count) if not chosen[index]])
+    return [records[index] for index in selected]
 
 BASE = "https://pubchem.ncbi.nlm.nih.gov/rest/pug"
 # Disconnected SMARTS components are treated by PubChem as an AND of two distinct matches.
@@ -102,6 +173,7 @@ def discover_component(component, client):
     inputs = inp["items"] if inp["mode"] == "list" else [inp]
     cap = component["max_candidates"]
     accepted, rejected, truncated = {}, [], False
+    database_input = any(entry["mode"] != "smiles" for entry in inputs)
     for entry in inputs:
         if entry["mode"] == "smiles":
             records = [{"smiles": entry["value"], "source": {"source_kind": "user_supplied", "input": entry}}]
@@ -118,9 +190,14 @@ def discover_component(component, client):
                 continue
             if smiles in accepted:
                 accepted[smiles]["provenance"].append(record["source"])
-            elif len(accepted) < cap:
+            else:
                 accepted[smiles] = {"id": "S-" + digest(smiles)[:20], "smiles": smiles,
                                     "role": component["role"], "provenance": [record["source"]]}
-            else:
-                truncated = True
-    return list(accepted.values()), rejected, truncated
+    candidates = list(accepted.values())
+    if len(candidates) > cap:
+        truncated = True
+        if database_input:
+            candidates = select_diverse(candidates, cap)
+        else:
+            candidates = candidates[:cap]
+    return candidates, rejected, truncated

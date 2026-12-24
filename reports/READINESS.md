@@ -6,11 +6,12 @@
 
 | 检查 | 结果 | 证据/范围 |
 | --- | --- | --- |
-| 自动化测试 | 50/50 通过 | `python -m pytest -q`；覆盖化学构建、Gaussian 日志解析、四分支主动学习模拟闭环、配置/环境、PubChem 模拟、文献抽取、执行脚本、CLI |
+| 自动化测试 | 53/53 通过 | `python -m pytest -q`；覆盖化学构建、Gaussian 日志解析、四分支主动学习模拟闭环、配置/环境、PubChem 模拟、文献抽取、执行脚本、CLI |
 | 离线示例检查 | 通过 | `python scripts/validate_design.py`：10 份示例/环境文件，0 错误；含 Markdown 本地链接检查 |
 | 从源码安装 | 通过 | `python -m pip install --no-deps --no-build-isolation --target <tmp> .` 成功；`python -m organic_electrode capabilities` 输出正确；`pyproject.toml` 声明 `oea` console script |
 | 包安装后的入口 | 通过 | 临时安装目标中 `organic_electrode` 可导入，`cli.main(["capabilities"])` 返回 0；CLI 计划测试通过 |
 | PubChem 真实小规模查询 | 通过 | 名称解析 NTCDA（CID 6678→1 条有效结构）；`aromatic_primary_diamine` 类别前 100 条中筛出 3 条有效二胺；`cyclic_dianhydride` 前 100 条中筛出 2 条有效二酐；8 次请求 |
+| 候选多样性选择 | 通过 | PubChem 结果多于目标数量时按 Murcko 骨架覆盖 + Morgan 指纹最大最小 Tanimoto 距离选择；真实小规模查询选 5 个覆盖 5 个不同骨架；用户 SMILES 清单保持原顺序（`tests/test_discovery.py`） |
 | 类查询修正 | 通过 | 旧 `N.N`/`C(=O)OC(=O)...` SMILES 查询特异性低；已改为 SMARTS 不连通分量查询并本地严格校验（`tests/test_discovery.py` 覆盖） |
 | 模拟器端到端主动学习 | 通过 | `tests/test_pipeline.py`：四分支共享 DFT、去重、resume、`submission_unknown` 阻塞重试、`prepare_only` 阻止提交、终态失败不阻塞并进入拒绝报告 |
 | Gaussian 日志验收 | 通过（合成日志） | 正常终止 G16/G09、route/标题/电荷/原子/元素/几何/轨道、截断、步数超限恢复（`tests/test_parser.py`） |

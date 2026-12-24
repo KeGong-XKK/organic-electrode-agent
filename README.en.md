@@ -6,7 +6,7 @@ GitHub repository: <https://github.com/KeGong-XKK/organic-electrode-agent>
 
 Give two monomer classes — dianhydride (A) and diamine (B) — and the tool automatically:
 
-1. searches PubChem online for candidate monomers (you may also give SMILES or names directly);
+1. searches PubChem online for candidate monomers (you may also give SMILES or names directly); when more valid molecules are found than the number to build, it selects a diverse subset covering different scaffold types and structural fingerprints;
 2. builds capped A–B finite molecular models, 3D conformers and Gaussian input files;
 3. runs Gaussian to compute HOMO–LUMO gaps and screens low-gap candidates with active learning (default: Ridge, Tanimoto-KRR, Random Forest, Extra Trees).
 
@@ -167,6 +167,7 @@ Other step commands: `oea plan`, `oea discover`, `oea build`, `oea prepare`, `oe
 ## Important Notes
 
 - The number of candidate molecules to build is explicitly specified by the user (`budget.max_candidates`); the program never guesses it. “Number of molecules to build” and “Gaussian submission budget” are separate: the latter is controlled by `budget.max_job_submissions`.
+- When PubChem database results exceed the build count, a diverse subset is selected by Murcko scaffold coverage + Morgan fingerprint diversity instead of taking only the first records; user-supplied SMILES lists keep their given order.
 - Only one validated capping model is supported: `ab-nh-ch-capped-v1` (N–H on the dianhydride side, C–H on the diamine side); other linkages are explicitly rejected.
 - Four algorithms are used by default; an explicit algorithm list runs only those selected. Training needs at least 10 accepted labels and 2 scaffold groups.
 - Only neutral closed-shell singlets and single-segment geometry optimization are supported; without frequency verification `minimum_verified=false`.

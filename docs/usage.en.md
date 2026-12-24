@@ -96,7 +96,7 @@ oea run examples/minimal-auto.json --output runs/demo
 Check the results:
 
 - `runs/demo/resolution-report.json`: which fields were user-specified, auto-inferred or template defaults.
-- `runs/demo/discovery-report.json` / `discovery-rejections.json`: counts, truncation flags and rejected structures.
+- `runs/demo/discovery-report.json` / `discovery-rejections.json`: counts, truncation flags and rejected structures; the `diversity` field records selected molecule count and covered scaffold count per side. When PubChem database results exceed the candidate cap, the engine first covers distinct Murcko scaffolds and then fills remaining slots by max-min Tanimoto distance on Morgan fingerprints (farthest-point sampling), instead of taking only the first PubChem records; user-supplied SMILES lists keep their given order.
 - `runs/demo/build-report.json` / `build-rejections.json`: candidate counts, groups and failure reasons.
 - `runs/demo/geometry-report.json`: conformer generation success/failure.
 - `runs/demo/initial-selection.json`: diverse initial set.
