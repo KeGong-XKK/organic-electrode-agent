@@ -66,11 +66,13 @@ The easiest way is to copy `examples/minimal-auto.json`, which explicitly specif
 
 Notes:
 
+- **The user must explicitly specify how many molecules to build**: `budget.max_candidates` is the total number of unique candidate molecules after construction/deduplication; there is no implicit default. The `20` in the JSON above is only an example. `components.a.max_candidates` / `components.b.max_candidates` are per-side discovery/validation caps and must be large enough to produce the target count (set a fixed side to 1). After building, check `candidate_count` and `truncated` in `build-report.json`; if fewer molecules were produced than requested, report the shortfall and reason honestly. If the user has not stated a number in the conversation, the agent must ask before writing the task.
+- `budget.max_candidates` (how many molecules to build) and `budget.max_job_submissions` (how many Gaussian submissions are allowed, including retries) are separate; clarify when the user says "compute N molecules" is ambiguous.
 - Input `mode`: `smiles`, `name` (PubChem name lookup), `cid` (PubChem CID), `class` (`aromatic_primary_diamine` / `primary_diamine` / `cyclic_dianhydride`), or `list` mixing multiple entries.
 - `resolution.mode`: `manual` / `auto` / `literature` / `hybrid`. `auto`/`hybrid` selects the only validated template and records its origin; explicit `model.template` or `explicit_overrides` takes precedence.
 - Omit `screening.algorithms` to use all four default algorithms; an explicit non-empty list runs only the selected ones.
 - Gaussian submission requires **both** `execution.mode=execute` in the task and `--execute` on the command line.
-- Budget: `max_candidates` candidate limit, `max_job_submissions` total submissions including retries, `max_concurrent_jobs` concurrency, `max_retries_per_molecule` per-molecule retries.
+- Budget: `max_candidates` target number of candidate molecules to build, `max_job_submissions` total submissions including retries, `max_concurrent_jobs` concurrency, `max_retries_per_molecule` per-molecule retries. `initial_samples` must be >= 10 and must not exceed the build count or submission budget; if the requested build count is below 10, explain that active learning cannot train.
 
 Full field contract: [contracts.md](../skills/organic-electrode-design/references/contracts.md). More examples are in `examples/`.
 
@@ -230,11 +232,11 @@ run/
 
 1. Install the engine and make sure `oea` is on PATH.
 2. Copy the whole `skills/organic-electrode-design/` directory into your agent's skills directory (for Claude Code, e.g. `~/.claude/skills/organic-electrode-design/` or project `.claude/skills/`; follow the convention of other platforms).
-3. Tell the agent the monomers and goal in natural language, for example:
+3. Tell the agent the monomers and goal in natural language; you must include **how many candidate molecules to build**, for example:
 
-> Use NTCDA and aromatic diamines to design low HOMO–LUMO gap organic-electrode candidates; compute on my computer first (environment file `my-local-env.json`) with a budget of 50 submissions.
+> Use NTCDA and aromatic diamines to design low HOMO–LUMO gap organic-electrode candidates; search PubChem and build 50 candidate molecules; compute on my computer first (environment file `my-local-env.json`) with at most 50 submissions.
 
-The agent confirms monomer roles, capping/connection rules (manual or automatic), references and compute environment, creates/checks the task JSON, calls `oea` for discovery, construction, preparation, calculation and active learning, and explains reports. Full operational rules: [SKILL.md](../skills/organic-electrode-design/SKILL.md).
+If the count is not given, the agent asks "how many candidate molecules do you want to build?" (stored in `budget.max_candidates`) and never silently reuses the 20/50 numbers from examples. The agent then confirms monomer roles, capping/connection rules (manual or automatic), references and compute environment, creates/checks the task JSON, calls `oea` for discovery, construction, preparation, calculation and active learning, and explains reports. Full operational rules: [SKILL.md](../skills/organic-electrode-design/SKILL.md).
 
 ## 10. Scientific Limitations and FAQ
 

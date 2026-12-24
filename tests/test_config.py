@@ -81,6 +81,17 @@ def test_initial_samples_must_fit_job_budget():
         resolve(task)
 
 
+def test_build_count_must_be_explicitly_specified():
+    task = base_task()
+    del task["budget"]["max_candidates"]
+    with pytest.raises(WorkflowError, match="budget.max_candidates"):
+        resolve(task)
+    task = base_task()
+    task["budget"] = None
+    with pytest.raises(WorkflowError, match="how many molecules to build"):
+        resolve(task)
+
+
 def write_env(tmp_path, value):
     path = tmp_path / "env.json"
     path.write_text(json.dumps(value), encoding="utf-8")

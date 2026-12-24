@@ -110,8 +110,10 @@ def resolve(task):
     for key, value in (("objective", "minimize_gap"), ("acquisition", "lowest_predicted_gap"),
                        ("branch_policy", "independent_shared_dft")):
         need(screening.setdefault(key, value) == value, f"Unsupported {key}")
-    budget = task["budget"]
+    budget = task.get("budget")
+    need(isinstance(budget, dict), "budget must be an object and specify how many molecules to build")
     for key in ("max_candidates", "max_job_submissions", "max_concurrent_jobs"):
+        need(key in budget, f"budget.{key} is required; budget.max_candidates is the user-requested number of molecules to build")
         integer(budget[key], key)
     integer(budget["max_retries_per_molecule"], "max_retries_per_molecule", 0)
     need(screening["initial_samples"] <= min(budget["max_candidates"], budget["max_job_submissions"]), "Initial set exceeds budget")

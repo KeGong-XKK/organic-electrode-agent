@@ -39,6 +39,15 @@ Read [references/chemistry.md](references/chemistry.md) before selecting model t
 
 The validated model is `ab-nh-ch-capped-v1`: one dianhydride A plus one diamine B; the unused dianhydride anhydride site becomes an N-H imide cap (replace bridge O by NH); the unused diamine terminal -NH2 is removed and the attached carbon gets H. Do not replace the terminal nitrogen by carbon. This is a computational finite model, not a proven synthesis or polymer repeat unit. Other reaction/capping templates are not implemented and must be reported as unsupported.
 
+### Required: user-specified number of molecules to build
+
+Before creating the task JSON, the agent MUST obtain from the user how many candidate molecules they want to build (the total number of unique candidate molecules after construction/deduplication), unless the user has already stated it. Do not silently reuse the numbers in `examples/` (such as 20 candidates or 50 submissions) as defaults. Ask one concise question when the count is missing.
+
+- Record the user's requested build count as `budget.max_candidates`.
+- Set `components.a.max_candidates` and `components.b.max_candidates` (per-side validated monomer caps) high enough to actually produce that many unique products. If one side is fixed, its cap can be 1 and the searched side cap should be at least the requested molecule count plus room for expected invalid/duplicate records; if both sides are searched, set both caps accordingly. After `oea build`, check `build-report.json` (`candidate_count`, `truncated`) and `build-rejections.json`; if fewer molecules were produced than requested, tell the user the actual number and reason (e.g. candidates exhausted, validation rejections, truncation).
+- `budget.max_candidates` (how many molecules to build) and `budget.max_job_submissions` (how many Gaussian job submissions are allowed, including retries) are separate. If the user says "compute N molecules", clarify whether N is the number of molecules to construct or the number of Gaussian submissions; never silently equate them.
+- `screening.initial_samples` must be >= 10 and must not exceed the build count or submission budget; if the requested build count is below 10, explain that active learning cannot train and ask how to proceed.
+
 ### Resolve connection/capping rules: manual or automatic
 
 Read [references/resolution.md](references/resolution.md) when the user supplies references, asks for automatic decisions, or mixes explicit and inferred settings.
@@ -65,16 +74,16 @@ Read [references/contracts.md](references/contracts.md). Use `schema_version: "0
 
 Key fields:
 
-- `components.a` (`role: "dianhydride"`) and `components.b` (`role: "diamine"`): `input` (`mode` + `value`, or `list` + `items`) and positive `max_candidates`.
+- `components.a` (`role: "dianhydride"`) and `components.b` (`role: "diamine"`): `input` (`mode` + `value`, or `list` + `items`) and positive `max_candidates` (per-side caps derived from the user-requested build count).
 - `model`: optional in auto/hybrid or with `allow_template_defaults: true`; explicit template `ab-nh-ch-capped-v1`, `stereochemistry: "preserve_and_flag_unspecified"`, `max_products_per_pair`, `num_conformers`, `seed`.
 - `quantum`: `method`, `basis`, `dispersion`, `solvation` (`{"model": "SMD"|"PCM", "solvent": "..."}` or null), `charge: 0`, `multiplicity: 1`, `optimization_max_cycles`, `frequency: false`.
-- `budget`: `max_candidates`, `max_job_submissions`, `max_concurrent_jobs`, `max_retries_per_molecule`. Retries count toward submissions.
+- `budget`: `max_candidates` is the **user-requested total number of unique candidate molecules to build** (required; never copy the example value without user confirmation), plus `max_job_submissions`, `max_concurrent_jobs`, `max_retries_per_molecule`. Retries count toward submissions.
 - `screening`: `mode: "active_learning"`, sizes (`initial_samples`, `batch_size`, `max_rounds`), objective/acquisition/branch policy as in examples, optional `algorithms`. Omit `algorithms` for the default four; a non-empty list runs only those algorithms. Empty/duplicate/unknown lists are rejected. `initial_samples` >= 10 and must fit budget/candidates.
 - `resolution`: `mode` (`manual`/`auto`/`literature`/`hybrid`), `allow_template_defaults`, `explicit_overrides`, `on_ambiguity: "record_alternatives_and_ask"`.
 - `execution`: `mode: "prepare_only"` until the user explicitly authorizes computation; then `"execute"` together with `--execute`.
 - `references`: list, may be empty.
 
-Ask the user only for decisions that change the result (e.g. which monomer is fixed, actual computation target/connection, budget, whether defaults may fill unspecified protocol fields). Do not block chemistry preparation on unresolved execution settings.
+Before writing the task JSON, confirm the user's requested number of molecules to build; then ask only for other decisions that change the result (e.g. which monomer is fixed, actual computation target/connection, submission budget, whether defaults may fill unspecified protocol fields). Do not block chemistry preparation on unresolved execution settings.
 
 ## 4. Environment: ask before executing Gaussian
 

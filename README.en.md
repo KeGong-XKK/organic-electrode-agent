@@ -32,9 +32,9 @@ Copy the whole `skills/organic-electrode-design/` folder, for example for Claude
 
 **Step 3: Tell the agent in one sentence**
 
-> Use NTCDA and aromatic diamines to design low HOMO–LUMO gap organic-electrode candidates. First search PubChem and build molecules; compute with Gaussian on my computer (environment config in `my-local-env.json`) with a budget of 50 submissions.
+> Use NTCDA and aromatic diamines to design low HOMO–LUMO gap organic-electrode candidates. First search PubChem and build 50 candidate molecules; compute with Gaussian on my computer (environment config in `my-local-env.json`) with at most 50 submissions.
 
-The agent reads `SKILL.md`, asks for missing key information (local vs server, manual vs automatic capping, references), creates the task file and runs `oea` for the remaining steps.
+**You must explicitly specify how many candidate molecules to build** (state it in the conversation, or let the agent ask you first; it is stored as `budget.max_candidates`). The agent will not silently reuse the 20/50 numbers from examples. The agent also reads `SKILL.md` and asks for other key information (local vs server, manual vs automatic capping, references), then creates the task file and runs `oea` for the remaining steps.
 
 ## Option 2: Run commands yourself
 
@@ -59,7 +59,7 @@ This runs “monomer discovery/input → molecule construction → conformers an
 - `report.md`: stage summary
 - `resolution-report.json`: which settings were auto-inferred or template defaults
 
-`examples/minimal-auto.json` explicitly lists only PMDA and 12 diamines; capping rules and calculation protocol are selected by `auto` mode and their origins recorded. To use your own monomers, copy this file and edit only `components.a` and `components.b`:
+`examples/minimal-auto.json` explicitly lists only PMDA and 12 diamines; capping rules and calculation protocol are selected by `auto` mode and their origins recorded (the example's “build up to 20 candidates” is only a demo setting). **Your own task must specify how many molecules to build**: edit `budget.max_candidates` (total unique candidate molecules after deduplication) and make `components.a.max_candidates` / `components.b.max_candidates` large enough, then check `candidate_count` in `build-report.json`. To use your own monomers, copy this file and edit only `components.a` and `components.b`:
 
 ```json
 "components": {
@@ -137,6 +137,7 @@ Other step commands: `oea plan`, `oea discover`, `oea build`, `oea prepare`, `oe
 
 ## Important Notes
 
+- The number of candidate molecules to build is explicitly specified by the user (`budget.max_candidates`); the program never guesses it. “Number of molecules to build” and “Gaussian submission budget” are separate: the latter is controlled by `budget.max_job_submissions`.
 - Only one validated capping model is supported: `ab-nh-ch-capped-v1` (N–H on the dianhydride side, C–H on the diamine side); other linkages are explicitly rejected.
 - Four algorithms are used by default; an explicit algorithm list runs only those selected. Training needs at least 10 accepted labels and 2 scaffold groups.
 - Only neutral closed-shell singlets and single-segment geometry optimization are supported; without frequency verification `minimum_verified=false`.

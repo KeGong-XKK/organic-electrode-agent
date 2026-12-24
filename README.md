@@ -32,9 +32,9 @@ python -m pip install -e .
 
 **第 3 步：直接用一句话告诉 Agent**
 
-> 用 NTCDA 和芳香二胺设计低 HOMO–LUMO gap 的有机电极候选。先用 PubChem 搜索并构建分子；计算用我电脑上的 Gaussian（环境配置在 `my-local-env.json`），预算 50 次提交。
+> 用 NTCDA 和芳香二胺设计低 HOMO–LUMO gap 的有机电极候选。先用 PubChem 搜索，构建 50 个候选分子；计算用我电脑上的 Gaussian（环境配置在 `my-local-env.json`），最多 50 次提交。
 
-Agent 会读取 `SKILL.md`，自动问你缺少的关键信息（例如用本机还是服务器、是否手动指定封端方式、有没有参考文献），然后生成任务文件并调用 `oea` 完成后续步骤。
+**要构建多少个候选分子必须由你明确指定**（对话中说明，或让 Agent 先问你；会记录到任务文件的 `budget.max_candidates`）。Agent 不会擅自套用示例里的 20/50。Agent 还会读取 `SKILL.md`，询问其他关键信息（例如用本机还是服务器、是否手动指定封端方式、有没有参考文献），然后生成任务文件并调用 `oea` 完成后续步骤。
 
 ## 方式二：自己运行命令
 
@@ -59,7 +59,7 @@ oea run examples/minimal-auto.json --output runs/demo
 - `report.md`：阶段汇总
 - `resolution-report.json`：哪些设置是自动推断、哪些是模板默认值
 
-`examples/minimal-auto.json` 里只写了 PMDA 和 12 个二胺；封端方式、计算协议等会按 `auto` 模式自动选择并记录来源。要换成自己的单体，复制这个文件，只改 `components.a` 和 `components.b` 即可：
+`examples/minimal-auto.json` 里只写了 PMDA 和 12 个二胺；封端方式、计算协议等会按 `auto` 模式自动选择并记录来源（示例中的“构建 20 个候选”只是演示设置）。**你自己的任务要明确指定构建多少个分子**：改 `budget.max_candidates`（去重后候选分子总数），并把 `components.a.max_candidates` / `components.b.max_candidates` 设得足够大，然后看 `build-report.json` 的 `candidate_count` 是否达到目标。要换成自己的单体，复制这个文件，只改 `components.a` 和 `components.b` 即可：
 
 ```json
 "components": {
@@ -137,6 +137,7 @@ oea literature 你的任务.json --output runs/demo-literature
 
 ## 重要说明
 
+- 要构建的候选分子数由用户明确指定（`budget.max_candidates`），程序不会自行猜测；“构建分子数”和“Gaussian 提交次数预算”是两回事，后者由 `budget.max_job_submissions` 控制。
 - 当前只支持一个已验证的封端模型 `ab-nh-ch-capped-v1`（二酐侧 N–H，二胺侧 C–H）；其他连接方式会明确拒绝。
 - 默认四算法；用户指定算法列表时只运行指定算法。至少 10 个有效标签且至少 2 个骨架分组才会训练。
 - 仅支持中性闭壳层单重态和单段几何优化；未做频率计算时 `minimum_verified=false`。

@@ -14,11 +14,11 @@
 | `reaction_template` | 当前仅 `dianhydride-diamine-imidization-v1`；`auto`/`hybrid` 且为 null 时会推断该值 |
 | `components.a/b.role` | 分别为 `dianhydride` / `diamine` |
 | `components.a/b.input` | `name`、`smiles`、`cid`、`class` 配非空 `value`，或 `list` 配 `items`（每项为 name/smiles/cid/class）；类别查询支持 `aromatic_primary_diamine`、`primary_diamine`、`cyclic_dianhydride` |
-| `components.a/b.max_candidates` | 每侧通过过滤后的候选上限，正整数 |
+| `components.a/b.max_candidates` | 每侧通过过滤后的候选上限，正整数；应配合用户要求的构建分子数设置，不能只填示例值 |
 | `discovery` | 省略时补默认：`provider=pubchem`、`max_requests=100`、`max_retries=3`、`use_cache=true`；记录截断与失败 |
 | `model` | 当前仅 `ab-nh-ch-capped-v1`：A–B，二酐侧 N–H、二胺侧 C–H；字段 `template`、`stereochemistry`（仅 `preserve_and_flag_unspecified`）、`max_products_per_pair`（默认 32）、`num_conformers`（默认 10）、`seed`（默认 12020）。`auto`/`hybrid` 时 template 可自动推断；其余字段缺失需显式给出或 `allow_template_defaults=true` |
 | `quantum` | `method`（默认 B3LYP）、`basis`（Def2SVP）、`dispersion`（GD3BJ/None）、`solvation`（`{"model": "SMD"\|"PCM", "solvent": "..."}` 或 null）、`charge`、`multiplicity`、`optimization_max_cycles`、`frequency`。首版仅接受 `charge=0, multiplicity=1, frequency=false`；缺失字段需显式给出或允许模板默认值 |
-| `budget` | `max_candidates`、`max_job_submissions`、`max_concurrent_jobs`（正整数）、`max_retries_per_molecule`（非负整数）；重试计入总预算；并发不得超过总提交预算 |
+| `budget` | `max_candidates`：用户要求构建的去重后候选分子总数，**必须由用户明确指定，无隐式默认值**；`max_job_submissions`、`max_concurrent_jobs`（正整数）；`max_retries_per_molecule`（非负整数）。重试计入总预算；并发不得超过总提交预算。若用户只说了“计算 N 个分子”，Agent 必须澄清这是构建数还是 Gaussian 提交数 |
 | `screening` | 默认 `mode=active_learning`；`algorithms` 省略时为四算法 `ridge/tanimoto_krr/random_forest/extra_trees`，显式非空列表替代默认，空/重复/未知拒绝；`initial_samples`（默认 120 且 >=10）、`batch_size`（20）、`max_rounds`（20）；`objective=minimize_gap`、`acquisition=lowest_predicted_gap`、`branch_policy=independent_shared_dft`；初始样本数不得超过候选数和提交预算 |
 | `execution` | `prepare_only` 或 `execute`（默认 `prepare_only`）；`environment` 可引用环境文件路径或 null。只有 `mode=execute` 且 CLI 带 `--execute` 才提交 |
 | `resolution` | `mode`：`manual/auto/literature/hybrid`；`allow_template_defaults`：bool；`explicit_overrides`：字段路径到值的映射（例如 `model.template`、`quantum.method`、`quantum.solvation.solvent`）；`on_ambiguity`：`record_alternatives_and_ask` |

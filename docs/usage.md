@@ -66,11 +66,13 @@ python -m pip install -e ".[test]" && pytest -q   # 可选：跑测试
 
 说明：
 
+- **必须由用户明确指定要构建多少个分子**：`budget.max_candidates` 是构建并去重后的候选分子总数，程序没有隐式默认值；上面 JSON 中的 `20` 只是示例。`components.a.max_candidates` / `components.b.max_candidates` 是每侧检索/校验上限，需要设得足够大才能生成目标数量（固定一侧时可设为 1）；构建后检查 `build-report.json` 的 `candidate_count` 和 `truncated`，如果实际数量不足要如实报告原因。若 Agent 对话中没有给出数量，必须先询问用户，不能直接套用示例值。
+- `budget.max_candidates`（构建多少分子）与 `budget.max_job_submissions`（允许提交多少次 Gaussian，含重试）是两回事，都要明确；“计算 N 个分子”有歧义时要先澄清指哪个。
 - 组分输入 `mode`：`smiles`、`name`（PubChem 名称解析）、`cid`（PubChem CID）、`class`（`aromatic_primary_diamine` / `primary_diamine` / `cyclic_dianhydride`），或 `list` 组合多个条目。
 - `resolution.mode`：`manual` / `auto` / `literature` / `hybrid`。`auto`/`hybrid` 会自动选择唯一受支持的模板并记录来源；显式写 `model.template` 或 `explicit_overrides` 优先。
 - 省略 `screening.algorithms` 时默认四算法；显式非空列表只运行所选算法。
 - 只有 `execution.mode=execute` **且**命令行带 `--execute` 才会提交 Gaussian。
-- 预算：`max_candidates` 候选上限，`max_job_submissions` 总提交次数（含重试），`max_concurrent_jobs` 并发数，`max_retries_per_molecule` 每分子重试上限。
+- 预算：`max_candidates` 目标构建候选数，`max_job_submissions` 总提交次数（含重试），`max_concurrent_jobs` 并发数，`max_retries_per_molecule` 每分子重试上限。`initial_samples` 至少 10，且不能超过构建数和提交预算；如果用户要求的构建数小于 10，要说明无法训练主动学习。
 
 完整字段契约见 [contracts.md](../skills/organic-electrode-design/references/contracts.md)，其他示例在 `examples/`。
 
@@ -230,11 +232,11 @@ run/
 
 1. 安装引擎并确认 `oea` 在 PATH 中。
 2. 复制 `skills/organic-electrode-design/` 整个目录到你的 Agent 技能目录（Claude Code 例如 `~/.claude/skills/organic-electrode-design/` 或项目内 `.claude/skills/`；其他支持的平台按其约定放置）。
-3. 用自然语言告诉 Agent 单体和目标，例如：
+3. 用自然语言告诉 Agent 单体和目标，必须包含**要构建多少个候选分子**，例如：
 
-> 用 NTCDA 与芳香二胺设计低 HOMO–LUMO gap 的有机电极候选；先用我的电脑计算（环境配置在 `my-local-env.json`），预算 50 次提交。
+> 用 NTCDA 与芳香二胺设计低 HOMO–LUMO gap 的有机电极候选；用 PubChem 搜索并构建 50 个候选分子；先用我的电脑计算（环境配置在 `my-local-env.json`），最多 50 次提交。
 
-Agent 会先确认单体角色、封端/连接规则（手动或自动）、参考文献和计算环境，再生成/检查任务 JSON，调用 `oea` 完成检索、构建、准备、计算与主动学习，并解释报告。完整操作规范见 [SKILL.md](../skills/organic-electrode-design/SKILL.md)。
+如果对话中没有说明数量，Agent 会先问你“要构建多少个候选分子”（写入 `budget.max_candidates`），不会擅自沿用示例里的 20/50。之后 Agent 会确认单体角色、封端/连接规则（手动或自动）、参考文献和计算环境，再生成/检查任务 JSON，调用 `oea` 完成检索、构建、准备、计算与主动学习，并解释报告。完整操作规范见 [SKILL.md](../skills/organic-electrode-design/SKILL.md)。
 
 ## 10. 科学限制与常见问题
 
