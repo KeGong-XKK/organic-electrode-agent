@@ -12,7 +12,7 @@ GitHub 仓库：<https://github.com/KeGong-XKK/organic-electrode-agent>
 
 > 说明：产物是虚拟计算模型；有限模型的轨道 gap 不能直接当作真实聚合物带隙或电极性能。真实 Gaussian 计算前，请先在自己电脑或服务器上做小样本试算。
 
-## 方式一：让 AI Agent 帮你用（最省事）
+## 方式一：AI Agent 模式
 
 **第 1 步：安装工具**
 
