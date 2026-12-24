@@ -133,11 +133,18 @@ def validate_task(task):
         require(automatic or defaults or (task["model"] is not None and task["quantum"] is not None),
                 "unresolved model/quantum requires auto/hybrid mode, template defaults or unresolved_draft")
     for field, value in resolution["explicit_overrides"].items():
+        parts = field.split(".")
+        require(parts[0] in {"model", "quantum", "reaction_template"},
+                "override targets unsupported field: " + field)
         current = task
-        for key in field.split("."):
-            require(isinstance(current, dict) and key in current, "override targets unknown field: " + field)
+        present = True
+        for key in parts:
+            if not isinstance(current, dict) or key not in current or current[key] is None:
+                present = False
+                break
             current = current[key]
-        require(current == value, "explicit override conflicts with example: " + field)
+        if present:
+            require(current == value, "explicit override conflicts with example: " + field)
 
 
 def main():

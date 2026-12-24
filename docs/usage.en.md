@@ -109,6 +109,20 @@ python scripts/validate_design.py
 
 ## 5. Using Reference Papers
 
+If you use an agent, put the paper files near the task file and say:
+
+> I have reference files: main text `references/paper.pdf` and SI `references/si.pdf`. First read the paper to determine the calculation method and model, then compute the 50 candidate molecules I want to build.
+
+The agent performs the extraction below, reviews page numbers/excerpts, writes confirmed settings into `explicit_overrides` with justification. You can also run the steps yourself.
+
+A runnable demo is included (`examples/literature-example.json` references `examples/references/sample-method.txt`; its text is synthetic demonstration text, not a real paper):
+
+```bash
+oea literature examples/literature-example.json --output runs/lit-demo
+```
+
+To use a real paper:
+
 1. Add local relative paths (main text/SI) or DOI/URL entries to `references` in the task JSON:
 
 ```json

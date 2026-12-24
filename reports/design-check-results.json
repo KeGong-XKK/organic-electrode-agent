@@ -10,7 +10,7 @@
     {
       "name": "validate_design_examples",
       "status": "passed",
-      "detail": "9 example/environment files, 0 errors, local links checked"
+      "detail": "10 example/environment files, 0 errors, local links checked"
     },
     {
       "name": "package_install_and_module_entry",

@@ -1,0 +1,7 @@
+Synthetic example text for demonstration only (not a real publication).
+
+Computational methods: all structures were optimized at the B3LYP/Def2SVP level
+of theory with GD3BJ empirical dispersion and SMD solvation in water using
+Gaussian 16. The charge was 0 and the multiplicity was 1. A finite N-H capped
+molecular model was used. Frequency calculations confirmed the absence of
+imaginary frequencies.

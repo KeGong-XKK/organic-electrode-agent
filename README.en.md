@@ -110,15 +110,44 @@ To fix one dianhydride and search diamines automatically, change `b.input` to:
 
 For a server: copy `configs/environments/ssh-slurm-server.json` or `ssh-pbs-server.json` and fill the SSH config alias (or host/user) and scheduler fields; connection method and scheduler (`pbs`/`slurm`) are configured separately. Never store passwords or private-key contents.
 
-### Using reference papers to decide calculation methods
+## Using Reference Papers (Optional)
 
-Put the paper PDF near your task file, add its relative path to `references` in the task JSON, then run:
+If you have a paper or supporting information, you can let the agent read it or run the extraction yourself.
+
+**Option A: let the agent read the paper and determine methods**
+
+Put the files near your task file (e.g. `references/paper.pdf`, `references/si.pdf`) and tell the agent:
+
+> I have reference files: main text `references/paper.pdf` and SI `references/si.pdf`. First read the paper to determine the calculation method and model, then build 50 NTCDA–aromatic-diamine candidates and compute them with that protocol.
+
+The agent runs `oea literature` to extract page-level text and candidate parameters, reviews page numbers/excerpts, writes confirmed method/basis/dispersion/solvent settings into `resolution.explicit_overrides` in the task JSON with justification, and leaves unreported fields unresolved or clearly marked as template defaults.
+
+**Option B: run it yourself**
+
+1. Put the paper near the task file and add relative paths to `references` in the task JSON:
+
+```json
+"references": [
+  {"id": "paper-1", "kind": "file", "path": "references/paper.pdf", "role": "main_text"},
+  {"id": "si-1", "kind": "file", "path": "references/si.pdf", "role": "supporting_information", "parent_id": "paper-1"}
+]
+```
+
+2. Run extraction:
 
 ```bash
 oea literature task.json --output runs/demo-literature
 ```
 
-The tool writes page-level text and `method-evidence.json` (page numbers, excerpts, candidate method/basis/solvent, etc.). After review, put confirmed settings into `resolution.explicit_overrides` in the task JSON and run the normal workflow. Details: [docs/usage.en.md](docs/usage.en.md).
+3. Read the page `.txt` files and `method-evidence.json` under `runs/demo-literature/` (page numbers, figure/table locators, excerpts, candidate method/basis/solvent, conflicts), write confirmed settings into `resolution.explicit_overrides`, then run the normal workflow.
+
+A runnable literature example is included (its text is a synthetic demo, not a real paper):
+
+```bash
+oea literature examples/literature-example.json --output runs/lit-demo
+```
+
+Details: [docs/usage.en.md](docs/usage.en.md).
 
 ## Command Cheat Sheet
 
@@ -148,6 +177,8 @@ Other step commands: `oea plan`, `oea discover`, `oea build`, `oea prepare`, `oe
 
 - [Detailed Usage Guide (Chinese)](docs/usage.md) / [Detailed Usage Guide (English)](docs/usage.en.md)
 - [Agent Skill](skills/organic-electrode-design/SKILL.md)
+- [Rule resolution and literature](skills/organic-electrode-design/references/resolution.md)
+- [Dianhydride–diamine chemistry and modeling](skills/organic-electrode-design/references/chemistry.md)
 - [Task configuration contract](skills/organic-electrode-design/references/contracts.md)
 - [Compute environment and connections](skills/organic-electrode-design/references/compute-environment.md)
 - [Active learning rules](skills/organic-electrode-design/references/active-learning.md)

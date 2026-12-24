@@ -7,7 +7,7 @@
 | 检查 | 结果 | 证据/范围 |
 | --- | --- | --- |
 | 自动化测试 | 50/50 通过 | `python -m pytest -q`；覆盖化学构建、Gaussian 日志解析、四分支主动学习模拟闭环、配置/环境、PubChem 模拟、文献抽取、执行脚本、CLI |
-| 离线示例检查 | 通过 | `python scripts/validate_design.py`：9 份示例/环境文件，0 错误；含 Markdown 本地链接检查 |
+| 离线示例检查 | 通过 | `python scripts/validate_design.py`：10 份示例/环境文件，0 错误；含 Markdown 本地链接检查 |
 | 从源码安装 | 通过 | `python -m pip install --no-deps --no-build-isolation --target <tmp> .` 成功；`python -m organic_electrode capabilities` 输出正确；`pyproject.toml` 声明 `oea` console script |
 | 包安装后的入口 | 通过 | 临时安装目标中 `organic_electrode` 可导入，`cli.main(["capabilities"])` 返回 0；CLI 计划测试通过 |
 | PubChem 真实小规模查询 | 通过 | 名称解析 NTCDA（CID 6678→1 条有效结构）；`aromatic_primary_diamine` 类别前 100 条中筛出 3 条有效二胺；`cyclic_dianhydride` 前 100 条中筛出 2 条有效二酐；8 次请求 |

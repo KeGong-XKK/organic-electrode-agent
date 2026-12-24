@@ -109,6 +109,20 @@ python scripts/validate_design.py
 
 ## 5. 使用参考文献确定计算方法
 
+如果使用 Agent，直接把论文文件放到任务目录并对 Agent 说：
+
+> 我有参考文献：正文 `references/paper.pdf`，补充材料 `references/si.pdf`。请先读取论文确定计算方法和模型，再结合我要构建的 50 个候选分子用 Gaussian 计算。
+
+Agent 会执行下面的抽取步骤，阅读页码/摘录后把确认的设置写入 `explicit_overrides` 并说明依据。也可以自己按下面步骤运行。
+
+仓库自带一个可直接运行的演示（`examples/literature-example.json` 引用 `examples/references/sample-method.txt`，示例文本是合成的演示文本，不是真实论文）：
+
+```bash
+oea literature examples/literature-example.json --output runs/lit-demo
+```
+
+自己使用真实论文时：
+
 1. 在任务 JSON 的 `references` 中放入本地相对路径（正文/SI）或 DOI/URL：
 
 ```json

@@ -110,15 +110,44 @@ oea run examples/minimal-auto.json --output runs/demo
 
 如果你要连服务器：复制 `configs/environments/ssh-slurm-server.json` 或 `ssh-pbs-server.json`，填好 SSH config 别名（或 host/user）和调度器字段；服务器连接方式与调度器（`pbs`/`slurm`）分开填写。不要填写密码或私钥内容。
 
-### 用参考文献决定计算方法
+## 参考文献怎么用（可选）
 
-把论文 PDF 放进任务所在目录，在任务 JSON 的 `references` 中写相对路径，然后执行：
+如果你有论文或补充材料，可以让 Agent 读，也可以自己运行。
+
+**方式 A：让 Agent 读文献并确定方法**
+
+把论文文件放到任务目录（例如 `references/paper.pdf`、`references/si.pdf`），然后对 Agent 说：
+
+> 我有参考文献：正文 `references/paper.pdf`，补充材料 `references/si.pdf`。请先读取论文确定计算方法和模型，再按论文设置用 NTCDA 和芳香二胺构建 50 个候选分子并计算。
+
+Agent 会调用 `oea literature` 抽取逐页文本和候选参数，阅读页码/摘录后，把确认的方法、基组、色散、溶剂等写入任务 JSON 的 `resolution.explicit_overrides`，并说明每条设置的依据；未写明的字段会保持未解决或明确标注为模板默认值。
+
+**方式 B：自己运行**
+
+1. 把论文放到任务所在目录，在任务 JSON 的 `references` 中写相对路径：
+
+```json
+"references": [
+  {"id": "paper-1", "kind": "file", "path": "references/paper.pdf", "role": "main_text"},
+  {"id": "si-1", "kind": "file", "path": "references/si.pdf", "role": "supporting_information", "parent_id": "paper-1"}
+]
+```
+
+2. 运行抽取命令：
 
 ```bash
 oea literature 你的任务.json --output runs/demo-literature
 ```
 
-程序会生成逐页文本和 `method-evidence.json`（页码、摘录、候选方法/基组/溶剂等）。阅读后把确认的设置写入任务 JSON 的 `resolution.explicit_overrides`，再正常运行上面的流程。详细步骤见 [docs/usage.md](docs/usage.md)。
+3. 看 `runs/demo-literature/` 下的逐页 `.txt` 和 `method-evidence.json`（页码、图表号、摘录、候选方法/基组/溶剂、冲突项），把确认的设置写入任务 JSON 的 `resolution.explicit_overrides`，再正常运行前面的流程。
+
+仓库自带一个可直接试的文献示例（示例文本为合成的演示文本，不是真实论文）：
+
+```bash
+oea literature examples/literature-example.json --output runs/lit-demo
+```
+
+详细步骤见 [docs/usage.md](docs/usage.md)。
 
 ## 常用命令速查
 
@@ -148,6 +177,8 @@ oea literature 你的任务.json --output runs/demo-literature
 
 - [详细使用指南（中文）](docs/usage.md) / [Detailed Usage Guide (English)](docs/usage.en.md)
 - [Agent Skill 说明](skills/organic-electrode-design/SKILL.md)
+- [规则解析与参考文献](skills/organic-electrode-design/references/resolution.md)
+- [二酐–二胺化学与建模规范](skills/organic-electrode-design/references/chemistry.md)
 - [任务配置字段说明](skills/organic-electrode-design/references/contracts.md)
 - [计算环境与连接方式](skills/organic-electrode-design/references/compute-environment.md)
 - [主动学习规则](skills/organic-electrode-design/references/active-learning.md)
