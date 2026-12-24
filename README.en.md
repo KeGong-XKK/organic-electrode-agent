@@ -2,6 +2,8 @@
 
 [简体中文](README.md) | **English**
 
+GitHub repository: <https://github.com/KeGong-XKK/organic-electrode-agent>
+
 Design organic-electrode candidate molecules from two reactive monomer classes: dianhydride (A) and diamine (B). The project searches and validates monomers, enumerates A–B connections and caps, builds finite molecular models and 3D conformers, runs Gaussian HOMO–LUMO gap calculations, and screens low-gap candidates with active learning.
 
 The repository provides:

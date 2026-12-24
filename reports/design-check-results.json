@@ -34,8 +34,14 @@
     },
     {
       "name": "git_remote",
-      "status": "not_initialized",
-      "detail": "user to create GitHub repository and push"
+      "status": "passed",
+      "detail": "pushed to git@github.com:KeGong-XKK/organic-electrode-agent.git (branch main)",
+      "url": "https://github.com/KeGong-XKK/organic-electrode-agent"
+    },
+    {
+      "name": "github_actions_ci",
+      "status": "passed",
+      "detail": "4/4 jobs (ubuntu/windows x Python 3.10/3.12)"
     }
   ]
 }

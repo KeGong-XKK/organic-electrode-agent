@@ -2,6 +2,8 @@
 
 **简体中文** | [English](README.en.md)
 
+GitHub 仓库：<https://github.com/KeGong-XKK/organic-electrode-agent>
+
 用二酐（A）与二胺（B）两类反应单体设计有机电极候选分子：自动检索/校验单体、枚举 A–B 连接与封端、构建有限分子模型和三维构象、调用 Gaussian 计算 HOMO–LUMO gap，并用主动学习筛选低 gap 分子。
 
 项目同时提供：

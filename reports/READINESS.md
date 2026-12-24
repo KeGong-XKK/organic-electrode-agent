@@ -1,6 +1,6 @@
 # 可用性与发布验收
 
-结论：**可运行引擎、CLI 与 Skill 已实现，通过自动化测试、离线示例检查和 PubChem 小规模真实查询；具备发布到 GitHub 的内容条件。** 真实 Gaussian 端到端实算与真实集群/扫描版 PDF 仍需在使用者实际环境验证。本次检查未连接计算服务器、未提交 Gaussian、未创建远程仓库或上传文件。
+结论：**可运行引擎、CLI 与 Skill 已实现，通过自动化测试、离线示例检查、打包安装验证、PubChem 小规模真实查询和 GitHub Actions CI；已通过 SSH 推送到 GitHub（<https://github.com/KeGong-XKK/organic-electrode-agent>）。** 真实 Gaussian 端到端实算与真实集群/扫描版 PDF 仍需在使用者实际环境验证。本次检查未连接计算服务器、未提交 Gaussian。
 
 ## 实测结果（2026-12-24）
 
@@ -17,7 +17,8 @@
 | 真实 Gaussian 计算 | 未验证 | 仓库/CI 环境无 Gaussian 许可与可执行文件；需使用者填写环境、`oea doctor` 通过后小样本试算 |
 | 文献解析 | 已测文本抽取 | `tests/test_literature.py`：页级文本、候选值/冲突、缺失文件、DOI 未取得全文；真实扫描 PDF/SI 需人工/视觉复核 |
 | 许可证与 CI | 已补齐 | `LICENSE`（MIT）、`.github/workflows/tests.yml`（Ubuntu/Windows × Python 3.10/3.12） |
-| Git 仓库/远端 | 未初始化/未推送 | 按用户要求由用户自行创建 GitHub 仓库并推送；可使用 `git init`、`git add .`、`git commit`、`git remote add`、`git push` |
+| Git 仓库/远端 | 已推送 | 仓库 <https://github.com/KeGong-XKK/organic-electrode-agent>（public），SSH 远端 `git@github.com:KeGong-XKK/organic-electrode-agent.git`，分支 `main`；50 个文件 |
+| GitHub Actions CI | 4/4 通过 | Ubuntu/Windows × Python 3.10/3.12：安装、`validate_design.py`、pytest、`oea capabilities` 全部成功（run 51531392770） |
 
 配置与自动检查摘要见 [design-check-results.json](design-check-results.json)。
 
@@ -28,7 +29,6 @@
 3. 填写自己的本机或服务器环境文件，`oea doctor --environment ...` 通过后，把任务 `execution.mode` 改为 `execute`，在预算内做小规模真实 Gaussian 试算。
 4. 用真实 Gaussian 日志确认 `labels.csv`、`report.md` 与 `minimum_verified=false`。
 5. 用一篇真实论文 PDF/正文+SI 跑 `oea literature`，确认页级文本可读，Agent/使用者按页码填写 `explicit_overrides`。
-6. 如需要，补充 GitHub 仓库地址/项目作者信息与 GitHub 主页链接。
 
 ## 当前范围限制
 
