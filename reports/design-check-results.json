@@ -1,0 +1,41 @@
+{
+  "scope": "automated and small-scale smoke checks; see reports/READINESS.md",
+  "date": "2026-12-24",
+  "checks": [
+    {
+      "name": "pytest_suite",
+      "status": "passed",
+      "detail": "49 passed"
+    },
+    {
+      "name": "validate_design_examples",
+      "status": "passed",
+      "detail": "9 example/environment files, 0 errors, local links checked"
+    },
+    {
+      "name": "package_install_and_module_entry",
+      "status": "passed",
+      "detail": "pip install into clean target; python -m organic_electrode capabilities"
+    },
+    {
+      "name": "pubchem_live_small_scale",
+      "status": "passed",
+      "detail": "name resolution and class queries (aromatic_primary_diamine, cyclic_dianhydride)"
+    },
+    {
+      "name": "simulated_four_branch_active_learning",
+      "status": "passed",
+      "detail": "tests/test_pipeline.py"
+    },
+    {
+      "name": "real_gaussian_end_to_end",
+      "status": "not_run",
+      "detail": "requires user's configured Gaussian installation"
+    },
+    {
+      "name": "git_remote",
+      "status": "not_initialized",
+      "detail": "user to create GitHub repository and push"
+    }
+  ]
+}

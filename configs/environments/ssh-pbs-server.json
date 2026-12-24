@@ -1,0 +1,32 @@
+{
+  "document_kind": "compute_environment",
+  "schema_version": "0.2",
+  "configured": false,
+  "target": "remote_server",
+  "connection": {
+    "method": "ssh",
+    "host_alias": null,
+    "host": null,
+    "user": null,
+    "port": 22,
+    "authentication": "ssh_config",
+    "jump_host_alias": null,
+    "host_key_policy": "strict"
+  },
+  "scheduler": {
+    "kind": "pbs",
+    "queue": null,
+    "account": null,
+    "walltime": null
+  },
+  "gaussian": {
+    "executable": null,
+    "wrapper": null
+  },
+  "work_dir": null,
+  "scratch_dir": null,
+  "resources": {
+    "cores": 8,
+    "memory_gb": 16
+  }
+}

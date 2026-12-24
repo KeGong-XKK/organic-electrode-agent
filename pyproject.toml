@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "organic-electrode-agent"
+version = "0.1.0"
+description = "Traceable dianhydride-diamine model construction and Gaussian active learning"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+keywords = ["organic electrode", "dianhydride", "diamine", "Gaussian", "active learning", "HOMO-LUMO"]
+dependencies = [
+  "rdkit>=2023.3",
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "scikit-learn>=1.2",
+  "threadpoolctl>=3.1",
+  "pypdf>=4",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "build>=1"]
+
+[project.scripts]
+oea = "organic_electrode.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

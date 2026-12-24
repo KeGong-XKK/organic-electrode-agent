@@ -1,0 +1,177 @@
+"""Resolve explicit choices and validated defaults without guessing chemistry."""
+import copy
+import re
+from pathlib import Path
+
+from .chemistry import MODEL, REACTION
+from .common import need, read_json, digest
+
+ALGORITHMS = ("ridge", "tanimoto_krr", "random_forest", "extra_trees")
+QUANTUM = {"method": "B3LYP", "basis": "Def2SVP", "dispersion": "GD3BJ",
+           "solvation": {"model": "SMD", "solvent": "Water"}, "charge": 0, "multiplicity": 1,
+           "optimization_max_cycles": 200, "frequency": False}
+MODEL_DEFAULT = {"template": MODEL, "stereochemistry": "preserve_and_flag_unspecified",
+                 "max_products_per_pair": 32, "num_conformers": 10, "seed": 12020}
+
+
+def integer(value, name, minimum=1):
+    need(type(value) is int and value >= minimum, f"{name} must be an integer >= {minimum}")
+    return value
+
+
+def resolve(task):
+    task = copy.deepcopy(task)
+    need(isinstance(task, dict), "Task must be an object")
+    need(task.get("schema_version") == "0.2", "Supported task schema_version is 0.2")
+    allowed = {"schema_version", "name", "reaction_template", "components", "discovery", "model", "quantum",
+               "budget", "screening", "execution", "task_kind", "resolution", "references"}
+    need(not task.keys() - allowed, f"Unknown task fields: {task.keys() - allowed}")
+    resolution = task.get("resolution", {})
+    need(isinstance(resolution, dict), "resolution must be an object")
+    mode = resolution.get("mode", "manual")
+    need(mode in {"manual", "auto", "literature", "hybrid"}, "Invalid resolution mode")
+    need(isinstance(resolution.get("allow_template_defaults", False), bool), "allow_template_defaults must be boolean")
+    overrides = resolution.get("explicit_overrides", {})
+    need(isinstance(overrides, dict), "explicit_overrides must be an object")
+    for path, value in overrides.items():
+        target = task
+        parts = path.split(".")
+        need(parts[0] in {"model", "quantum", "reaction_template"}, "Unsupported override target")
+        for part in parts[:-1]:
+            if target.get(part) is None:
+                target[part] = {}
+            target = target[part]
+        target[parts[-1]] = value
+    origins = {}
+    defaults = resolution.get("allow_template_defaults", False)
+    if task.get("reaction_template") is None and mode in {"auto", "hybrid"}:
+        task["reaction_template"] = REACTION
+        origins["reaction_template"] = "auto_inferred_unique_supported_template"
+    need(task.get("reaction_template") == REACTION, "Unresolved or unsupported reaction template")
+    for key, baseline in (("model", MODEL_DEFAULT), ("quantum", QUANTUM)):
+        specified = task.get(key) or {}
+        need(isinstance(specified, dict), f"{key} must be an object")
+        need(not specified.keys() - baseline.keys(), f"Unknown {key} fields: {specified.keys() - baseline.keys()}")
+        if key == "model" and specified.get("template") is None and mode in {"auto", "hybrid"}:
+            # Only one validated topology template exists for the required roles, so auto mode may select it.
+            specified["template"] = MODEL
+            origins["model.template"] = "auto_inferred_unique_supported_template"
+        for field, value in baseline.items():
+            if field not in specified:
+                need(defaults, f"Unresolved {key}.{field}; provide it or permit template defaults")
+                specified[field] = copy.deepcopy(value)
+                origins[f"{key}.{field}"] = "template_default"
+        if key == "quantum" and specified.get("solvation") is not None:
+            solvation = specified["solvation"]
+            need(isinstance(solvation, dict), "quantum.solvation must be an object or null")
+            for field, value in baseline["solvation"].items():
+                if field not in solvation:
+                    need(defaults, f"Unresolved quantum.solvation.{field}; provide it or permit template defaults")
+                    solvation[field] = copy.deepcopy(value)
+                    origins[f"quantum.solvation.{field}"] = "template_default"
+        task[key] = specified
+    need(task["model"]["template"] == MODEL, "Unsupported cap/topology model; no automatic substitution")
+    need(task["model"]["stereochemistry"] == "preserve_and_flag_unspecified", "Unsupported stereo policy")
+    for key in ("max_products_per_pair", "num_conformers"):
+        integer(task["model"][key], key)
+    integer(task["model"]["seed"], "seed", 0)
+    need(task["model"]["seed"] < 2**31, "Seed must fit a signed 32-bit integer")
+    q = task["quantum"]
+    need(q["charge"] == 0 and q["multiplicity"] == 1, "Only neutral closed-shell singlets supported")
+    need(q["frequency"] is False, "Frequency/Link1 execution is not supported; use optimization-only protocol")
+    integer(q["optimization_max_cycles"], "optimization_max_cycles")
+    for name in ("method", "basis"):
+        need(isinstance(q[name], str) and re.fullmatch(r"[A-Za-z0-9+*(),_-]+", q[name]), f"Invalid {name}")
+    need(q["dispersion"] in {None, "GD3BJ", "GD3"}, "Unsupported dispersion setting")
+    solvation = q["solvation"]
+    if solvation is not None:
+        need(solvation.get("model") in {"SMD", "PCM"} and re.fullmatch(r"[A-Za-z0-9_-]+", solvation.get("solvent", "")),
+             "Invalid solvation model or solvent")
+    components = task["components"]
+    need(set(components) == {"a", "b"}, "Exactly two components a and b required")
+    for side, role in (("a", "dianhydride"), ("b", "diamine")):
+        component = components[side]
+        need(component.get("role") == role, f"Component {side} must be {role}")
+        integer(component["max_candidates"], "max_candidates")
+        inp = component["input"]
+        entries = inp.get("items") if inp.get("mode") == "list" else [inp]
+        need(isinstance(entries, list) and entries, "Empty component input")
+        for entry in entries:
+            need(entry.get("mode") in {"name", "smiles", "class", "cid"} and bool(entry.get("value")), "Invalid monomer input")
+    screening = task.setdefault("screening", {})
+    need(screening.get("mode", "active_learning") == "active_learning", "Only active learning workflow supported")
+    algorithms = screening.setdefault("algorithms", list(ALGORITHMS))
+    need(isinstance(algorithms, list) and algorithms and all(a in ALGORITHMS for a in algorithms), "Unsupported or empty algorithms")
+    need(len(set(algorithms)) == len(algorithms), "Duplicate algorithms")
+    screening.setdefault("mode", "active_learning")
+    for key, value in (("initial_samples", 120), ("batch_size", 20), ("max_rounds", 20)):
+        integer(screening.setdefault(key, value), key)
+    need(screening["initial_samples"] >= 10, "Active learning requires at least 10 initial labels")
+    for key, value in (("objective", "minimize_gap"), ("acquisition", "lowest_predicted_gap"),
+                       ("branch_policy", "independent_shared_dft")):
+        need(screening.setdefault(key, value) == value, f"Unsupported {key}")
+    budget = task["budget"]
+    for key in ("max_candidates", "max_job_submissions", "max_concurrent_jobs"):
+        integer(budget[key], key)
+    integer(budget["max_retries_per_molecule"], "max_retries_per_molecule", 0)
+    need(screening["initial_samples"] <= min(budget["max_candidates"], budget["max_job_submissions"]), "Initial set exceeds budget")
+    need(budget["max_concurrent_jobs"] <= budget["max_job_submissions"], "Concurrency exceeds budget")
+    discovery = task.setdefault("discovery", {})
+    need(discovery.setdefault("provider", "pubchem") == "pubchem", "Unsupported source provider")
+    integer(discovery.setdefault("max_requests", 100), "max_requests")
+    integer(discovery.setdefault("max_retries", 3), "max_retries", 0)
+    discovery.setdefault("use_cache", True)
+    execution = task.setdefault("execution", {"mode": "prepare_only", "environment": None})
+    need(execution["mode"] in {"prepare_only", "execute"}, "Invalid execution mode")
+    task["task_kind"] = "design_request"
+    return task, origins
+
+
+def route(q):
+    text = (f"#p {q['method']}/{q['basis']} "
+            f"Opt=(MaxCycles={q['optimization_max_cycles']}) SCF=(XQC,MaxCycle=512) Integral=UltraFine NoSymm")
+    if q["dispersion"]:
+        text += " EmpiricalDispersion=" + q["dispersion"]
+    if q["solvation"]:
+        text += f" SCRF=({q['solvation']['model']},Solvent={q['solvation']['solvent']})"
+    return text
+
+
+def load_environment(path):
+    need(path is not None, "Choose local_computer or remote_server and supply --environment")
+    env = read_json(path)
+    need(isinstance(env, dict), "Environment must be an object")
+    need(env.get("document_kind", "compute_environment") == "compute_environment", "Invalid environment document")
+    need(env.get("schema_version", "0.2") == "0.2", "Supported environment schema_version is 0.2")
+    need(env.get("configured") is True, "Environment is an unconfigured template")
+    need(env.get("target") in {"local_computer", "remote_server"}, "Choose computation target")
+    connection = env.get("connection")
+    scheduler = env.get("scheduler")
+    need(isinstance(connection, dict) and isinstance(scheduler, dict), "connection and scheduler must be objects")
+    method = connection.get("method")
+    if env["target"] == "local_computer":
+        need(method == "local" and scheduler.get("kind") == "none", "Local computer requires local direct execution")
+    else:
+        need(method in {"ssh", "already_on_server"}, "Specify server connection method")
+    need(scheduler.get("kind") in {"none", "pbs", "slurm"}, "Unknown scheduler")
+    resources = env.get("resources")
+    need(isinstance(resources, dict), "resources must be an object")
+    for key in ("cores", "memory_gb"):
+        integer(resources.get(key), key)
+    need(isinstance(env.get("work_dir"), str) and env["work_dir"]
+         and isinstance(env.get("scratch_dir"), str) and env["scratch_dir"], "work_dir and scratch_dir required")
+    g = env.get("gaussian")
+    need(isinstance(g, dict), "gaussian must be an object")
+    need(bool(g.get("executable")) != bool(g.get("wrapper")), "Set exactly one Gaussian executable or wrapper")
+    if method == "ssh":
+        need(connection.get("authentication") in {"ssh_config", "agent"},
+             "Use SSH config/agent authentication; interactive authentication must be established outside the agent")
+        need(connection.get("host_key_policy") == "strict", "Strict SSH host verification required")
+        need(connection.get("host_alias") or connection.get("host") and connection.get("user"),
+             "SSH host/alias and user missing")
+        need(not any(k in connection for k in ("password", "private_key", "passphrase")),
+             "Do not store credentials in configuration")
+        integer(connection.get("port", 22), "SSH port")
+    for path_key in ("work_dir", "scratch_dir"):
+        need("\n" not in env[path_key] and "\r" not in env[path_key], "Invalid environment path")
+    return env

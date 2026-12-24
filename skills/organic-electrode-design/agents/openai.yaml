@@ -1,0 +1,4 @@
+interface:
+  display_name: "有机电极分子设计"
+  short_description: "从两类反应单体检索并构建有机电极候选，调用 Gaussian 计算 HOMO-LUMO gap 并用主动学习筛选低 gap 分子"
+  default_prompt: "使用 $organic-electrode-design，根据我指定的二酐与二胺单体完成候选检索、A-B 有限模型构建、Gaussian HOMO-LUMO gap 计算和主动学习筛选。"

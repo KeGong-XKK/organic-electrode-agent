@@ -1,0 +1,22 @@
+{
+  "document_kind": "compute_environment",
+  "schema_version": "0.2",
+  "configured": false,
+  "target": "local_computer",
+  "connection": {
+    "method": "local"
+  },
+  "scheduler": {
+    "kind": "none"
+  },
+  "gaussian": {
+    "executable": null,
+    "wrapper": null
+  },
+  "work_dir": null,
+  "scratch_dir": null,
+  "resources": {
+    "cores": 8,
+    "memory_gb": 16
+  }
+}

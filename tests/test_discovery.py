@@ -1,0 +1,86 @@
+import json
+
+import pytest
+
+from organic_electrode.common import WorkflowError
+from organic_electrode.discovery import PubChem, discover_component
+
+
+class StubPubChem:
+    def __init__(self, responses):
+        self.responses = responses
+        self.calls = []
+
+    def resolve(self, entry, cap):
+        self.calls.append((entry, cap))
+        return self.responses[entry["value"]]
+
+
+def diamine_component(value="aromatic_primary_diamine", max_candidates=2):
+    return {"role": "diamine", "input": {"mode": "class", "value": value}, "max_candidates": max_candidates}
+
+
+def test_discover_component_filters_validates_deduplicates_and_keeps_provenance():
+    pda = "Nc1ccc(N)cc1"
+    pda_alt = "Nc1ccc(N)cc1"
+    non_aromatic = "NCCN"
+    invalid = "NCC"
+    records = [
+        {"smiles": pda, "source": {"provider": "pubchem", "source_id": 1}},
+        {"smiles": non_aromatic, "source": {"provider": "pubchem", "source_id": 2}},
+        {"smiles": pda_alt, "source": {"provider": "pubchem", "source_id": 3}},
+        {"smiles": invalid, "source": {"provider": "pubchem", "source_id": 4}},
+    ]
+    client = StubPubChem({"aromatic_primary_diamine": (records, False)})
+    accepted, rejected, truncated = discover_component(diamine_component(), client)
+    assert [row["smiles"] for row in accepted] == ["Nc1ccc(N)cc1"]
+    assert len(accepted[0]["provenance"]) == 2
+    assert {row["source_id"] for row in accepted[0]["provenance"]} == {1, 3}
+    assert len(rejected) == 2
+    assert truncated is False
+
+
+def test_discover_component_marks_cap_truncation_and_user_smiles():
+    pda = {"smiles": "Nc1ccc(N)cc1", "source": {"source_kind": "user_supplied"}}
+    ppd = {"smiles": "Nc1cccc(N)c1", "source": {"source_kind": "user_supplied"}}
+    client = StubPubChem({"aromatic_primary_diamine": ([pda, ppd], True)})
+    accepted, rejected, truncated = discover_component(diamine_component(max_candidates=1), client)
+    assert len(accepted) == 1 and truncated is True
+    assert not rejected
+
+    user = {"role": "diamine", "input": {"mode": "smiles", "value": "NCCN"}, "max_candidates": 1}
+    accepted, rejected, truncated = discover_component(user, StubPubChem({}))
+    assert [row["smiles"] for row in accepted] == ["NCCN"]
+    assert not truncated
+
+
+def test_pubchem_class_query_uses_smarts_endpoint_and_property_smiles(tmp_path):
+    class Stub(PubChem):
+        def __init__(self):
+            self.directory = tmp_path
+            self.calls = []
+            self.index = {"requests": 0, "queries": {}}
+
+        def request(self, endpoint, data=None):
+            self.calls.append((endpoint, data))
+            if endpoint.endswith("/cids/JSON"):
+                return {"IdentifierList": {"CID": [123]}}, "q1"
+            return {"PropertyTable": {"Properties": [
+                {"CID": 123, "SMILES": "Nc1ccc(N)cc1", "ConnectivitySMILES": "Nc1ccc(N)cc1"}]}}, "q2"
+
+    client = Stub()
+    entries, truncated = client.resolve({"mode": "class", "value": "aromatic_primary_diamine"}, 10)
+    assert not truncated
+    assert entries[0]["smiles"] == "Nc1ccc(N)cc1"
+    assert entries[0]["source"]["source_id"] == 123
+    cid_endpoint, cid_data = client.calls[0]
+    assert cid_endpoint == "/compound/fastsubstructure/smarts/cids/JSON"
+    assert "smarts" in cid_data and "[NX3;H2]-c" in cid_data["smarts"]
+    assert cid_data["MaxRecords"] == 10
+
+
+def test_pubchem_rejects_unknown_class_query(tmp_path):
+    client = PubChem(tmp_path / "sources", {"max_requests": 1, "max_retries": 0, "use_cache": False},
+                     opener=lambda *a, **k: (_ for _ in ()).throw(AssertionError("network must not be called")))
+    with pytest.raises(WorkflowError, match="Unsupported class query"):
+        client.resolve({"mode": "class", "value": "unknown_class"}, 10)

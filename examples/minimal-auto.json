@@ -1,0 +1,65 @@
+{
+  "schema_version": "0.2",
+  "name": "Minimal automatic task: user only names two monomer classes",
+  "reaction_template": null,
+  "components": {
+    "a": {
+      "role": "dianhydride",
+      "input": {
+        "mode": "smiles",
+        "value": "O=C1OC(=O)c2cc3C(=O)OC(=O)c3cc12"
+      },
+      "max_candidates": 1
+    },
+    "b": {
+      "role": "diamine",
+      "input": {
+        "mode": "list",
+        "items": [
+          {"mode": "smiles", "value": "NCCN"},
+          {"mode": "smiles", "value": "NCCCN"},
+          {"mode": "smiles", "value": "NCCCCN"},
+          {"mode": "smiles", "value": "NCCCCCN"},
+          {"mode": "smiles", "value": "NCCCCCCN"},
+          {"mode": "smiles", "value": "NCCCCCCCN"},
+          {"mode": "smiles", "value": "NCCCCCCCCN"},
+          {"mode": "smiles", "value": "NCCCCCCCCCN"},
+          {"mode": "smiles", "value": "Nc1ccc(N)cc1"},
+          {"mode": "smiles", "value": "Nc1ncc(N)cc1"},
+          {"mode": "smiles", "value": "Cc1cc(N)ccc1N"},
+          {"mode": "smiles", "value": "Nc1ccc2cc(N)ccc2c1"}
+        ]
+      },
+      "max_candidates": 12
+    }
+  },
+  "model": null,
+  "quantum": null,
+  "budget": {
+    "max_candidates": 20,
+    "max_job_submissions": 20,
+    "max_concurrent_jobs": 2,
+    "max_retries_per_molecule": 2
+  },
+  "screening": {
+    "mode": "active_learning",
+    "objective": "minimize_gap",
+    "initial_samples": 10,
+    "batch_size": 2,
+    "max_rounds": 2,
+    "acquisition": "lowest_predicted_gap",
+    "branch_policy": "independent_shared_dft"
+  },
+  "execution": {
+    "mode": "prepare_only",
+    "environment": null
+  },
+  "task_kind": "design_request",
+  "resolution": {
+    "mode": "auto",
+    "allow_template_defaults": true,
+    "explicit_overrides": {},
+    "on_ambiguity": "record_alternatives_and_ask"
+  },
+  "references": []
+}

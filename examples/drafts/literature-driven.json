@@ -1,0 +1,72 @@
+{
+  "schema_version": "0.2",
+  "name": "Read supplied paper and SI before resolving a molecular model",
+  "reaction_template": null,
+  "components": {
+    "a": {
+      "role": "dianhydride",
+      "input": {
+        "mode": "class",
+        "value": "cyclic_dianhydride"
+      },
+      "max_candidates": 5
+    },
+    "b": {
+      "role": "diamine",
+      "input": {
+        "mode": "class",
+        "value": "aromatic_primary_diamine"
+      },
+      "max_candidates": 10
+    }
+  },
+  "discovery": {
+    "provider": "pubchem",
+    "max_requests": 100,
+    "max_retries": 3,
+    "use_cache": true
+  },
+  "model": null,
+  "quantum": null,
+  "budget": {
+    "max_candidates": 20,
+    "max_job_submissions": 50,
+    "max_concurrent_jobs": 2,
+    "max_retries_per_molecule": 2
+  },
+  "screening": {
+    "mode": "active_learning",
+    "objective": "minimize_gap",
+    "initial_samples": 10,
+    "batch_size": 2,
+    "max_rounds": 2,
+    "acquisition": "lowest_predicted_gap",
+    "branch_policy": "independent_shared_dft"
+  },
+  "execution": {
+    "mode": "prepare_only",
+    "environment": null
+  },
+  "task_kind": "unresolved_draft",
+  "resolution": {
+    "mode": "literature",
+    "allow_template_defaults": false,
+    "explicit_overrides": {},
+    "on_ambiguity": "record_alternatives_and_ask"
+  },
+  "references": [
+    {
+      "id": "paper-1",
+      "kind": "file",
+      "path": "references/paper.pdf",
+      "role": "main_text"
+    },
+    {
+      "id": "si-1",
+      "kind": "file",
+      "path": "references/supporting-information.pdf",
+      "role": "supporting_information",
+      "parent_id": "paper-1"
+    }
+  ]
+}

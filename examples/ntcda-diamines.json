@@ -1,0 +1,79 @@
+{
+  "schema_version": "0.2",
+  "name": "NTCDA 与芳香二胺的小规模设计",
+  "reaction_template": "dianhydride-diamine-imidization-v1",
+  "components": {
+    "a": {
+      "role": "dianhydride",
+      "input": {
+        "mode": "name",
+        "value": "1,4,5,8-naphthalenetetracarboxylic dianhydride"
+      },
+      "max_candidates": 1
+    },
+    "b": {
+      "role": "diamine",
+      "input": {
+        "mode": "class",
+        "value": "aromatic_primary_diamine"
+      },
+      "max_candidates": 20
+    }
+  },
+  "discovery": {
+    "provider": "pubchem",
+    "max_requests": 100,
+    "max_retries": 3,
+    "use_cache": true
+  },
+  "model": {
+    "template": "ab-nh-ch-capped-v1",
+    "stereochemistry": "preserve_and_flag_unspecified",
+    "max_products_per_pair": 32,
+    "num_conformers": 10,
+    "seed": 12020
+  },
+  "quantum": {
+    "method": "B3LYP",
+    "basis": "Def2SVP",
+    "dispersion": "GD3BJ",
+    "solvation": {
+      "model": "SMD",
+      "solvent": "Water"
+    },
+    "charge": 0,
+    "multiplicity": 1,
+    "optimization_max_cycles": 200,
+    "frequency": false
+  },
+  "budget": {
+    "max_candidates": 20,
+    "max_job_submissions": 50,
+    "max_concurrent_jobs": 2,
+    "max_retries_per_molecule": 2
+  },
+  "screening": {
+    "mode": "active_learning",
+    "objective": "minimize_gap",
+    "initial_samples": 10,
+    "batch_size": 2,
+    "max_rounds": 2,
+    "acquisition": "lowest_predicted_gap",
+    "branch_policy": "independent_shared_dft"
+  },
+  "execution": {
+    "mode": "prepare_only",
+    "environment": null
+  },
+  "task_kind": "design_request",
+  "resolution": {
+    "mode": "hybrid",
+    "allow_template_defaults": true,
+    "explicit_overrides": {
+      "reaction_template": "dianhydride-diamine-imidization-v1",
+      "model.template": "ab-nh-ch-capped-v1"
+    },
+    "on_ambiguity": "record_alternatives_and_ask"
+  },
+  "references": []
+}

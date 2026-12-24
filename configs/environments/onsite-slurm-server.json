@@ -1,0 +1,25 @@
+{
+  "document_kind": "compute_environment",
+  "schema_version": "0.2",
+  "configured": false,
+  "target": "remote_server",
+  "connection": {
+    "method": "already_on_server"
+  },
+  "scheduler": {
+    "kind": "slurm",
+    "partition": null,
+    "account": null,
+    "walltime": null
+  },
+  "gaussian": {
+    "executable": null,
+    "wrapper": null
+  },
+  "work_dir": null,
+  "scratch_dir": null,
+  "resources": {
+    "cores": 8,
+    "memory_gb": 16
+  }
+}
