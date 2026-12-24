@@ -4,183 +4,153 @@
 
 GitHub 仓库：<https://github.com/KeGong-XKK/organic-electrode-agent>
 
-用二酐（A）与二胺（B）两类反应单体设计有机电极候选分子：自动检索/校验单体、枚举 A–B 连接与封端、构建有限分子模型和三维构象、调用 Gaussian 计算 HOMO–LUMO gap，并用主动学习筛选低 gap 分子。
+输入二酐（A）和二胺（B）两类单体，工具会自动完成：
 
-项目同时提供：
+1. 去 PubChem 联网搜索符合条件的候选分子（也可以直接给 SMILES 或名称）；
+2. 构建 A–B 有限分子模型、生成三维构象和 Gaussian 输入文件；
+3. 调用 Gaussian 计算 HOMO–LUMO gap，并用主动学习筛选低 gap 候选（默认 Ridge、Tanimoto-KRR、Random Forest、Extra Trees 四种算法）。
 
-- 可独立使用的 Python 引擎与 `oea` 命令行（`src/organic_electrode/`）。
-- 供 AI Agent 使用的 Skill：`skills/organic-electrode-design/`。
-- 任务/环境示例、离线设计检查脚本与测试。
+> 说明：产物是虚拟计算模型；有限模型的轨道 gap 不能直接当作真实聚合物带隙或电极性能。真实 Gaussian 计算前，请先在自己电脑或服务器上做小样本试算。
 
-> **当前能力边界（如实说明）**：化学构建、PubChem 检索、Gaussian 输入/日志解析、本机/SSH/PBS/Slurm 执行适配和四算法主动学习均已实现，并有模拟器端到端测试（49 项通过）。仓库内**尚未**在真实 Gaussian 16/09 安装上完成端到端实算验收；真实计算前请先用你的环境运行 `oea doctor` 并做小样本验证。文献读取提供页级文本与证据抽取，最终协议判断由 Agent/使用者复核确认，不声称自动精确复现论文。
+## 方式一：让 AI Agent 帮你用（最省事）
 
-## 核心功能
-
-| 需求 | 实现 |
-| --- | --- |
-| 指定两类单体，自动联网找候选 | `oea discover` 调用 PubChem PUG REST：支持名称、SMILES、CID、类别查询（芳香伯二胺、伯二胺、环状二酐）。类别查询使用 SMARTS 预筛并在本地用严格官能团规则二次校验；保存原始响应、来源 URL、请求参数、缓存和截断标记 |
-| 自动构建分子 | `oea build` 枚举两个酸酐位点 × 两个伯胺位点，未反应侧按 `ab-nh-ch-capped-v1` 封端（二酐侧 N–H 酰亚胺，二胺侧 C–H），做元素守恒、单连通、电荷/自由基、连接映射和去重 |
-| 三维构象与 Gaussian 输入 | `oea prepare` 使用 ETKDGv3 多构象 + MMFF94s 预优化选择最低能力场构象，生成 `.mol` 与 `.gjf` |
-| 手动或自动决定连接/封端 | `resolution.mode` 支持 `manual` / `auto` / `literature` / `hybrid`；显式 `model.template` 优先；`auto`/`hybrid` 在当前唯一受支持模板范围内自动选择并记录来源；其他模板会明确拒绝 |
-| 参考文献判断方法 | `oea literature` 抽取 PDF/TXT/MD 的页级文本，输出 `method-evidence.json`（泛函、基组、色散、溶剂、优化/频率、电荷多重度、软件版本等候选值及页码/摘录/冲突）；Agent 复核后填入任务的 `explicit_overrides` |
-| 指定 Gaussian 计算方式 | 环境配置独立于材料任务：本机 `local`；服务器 `ssh` 或 `already_on_server`；调度 `none` / `pbs` / `slurm`。`oea doctor` 预检程序、目录、调度命令 |
-| 主动学习筛选低 gap | 多样性初始集 → Gaussian 标签 → 默认四算法（Ridge、Tanimoto KRR、Random Forest、Extra Trees）独立训练/选样/共享 DFT → 分组交叉验证 → 排名报告。用户显式指定算法时只运行所选分支 |
-| 可恢复与可审计 | SQLite 状态、运行锁、每次提交预算、未知提交 `submission_unknown` 需先核对、步数超限可恢复几何重试、拒绝原因记录、预测/实测分列 |
-
-有限模型轨道 gap **不能**直接等同于聚合物带隙、电导率或电极性能；未做频率计算时 `minimum_verified=false`。
-
-## 安装
-
-需要 Python 3.10+。主要依赖：RDKit、NumPy、SciPy、scikit-learn、threadpoolctl、pypdf。
+**第 1 步：安装工具**
 
 ```bash
-# 在仓库根目录
+git clone git@github.com:KeGong-XKK/organic-electrode-agent.git
+cd organic-electrode-agent
 python -m pip install -e .
-# 或安装为普通包
-python -m pip install .
-
-# 运行测试（需要 pytest）
-python -m pip install -e ".[test]"
-pytest -q
 ```
 
-Gaussian 需由使用者自行安装并配置；仓库不包含 Gaussian。PubChem 名称/类别检索需要网络，结构构建与模拟测试可离线运行。
+**第 2 步：把 Skill 放到 Agent 的技能目录**
 
-## 快速开始（只准备，不提交计算）
+把整个 `skills/organic-electrode-design/` 文件夹复制到你的 Agent 技能目录，例如 Claude Code：
+
+```text
+~/.claude/skills/organic-electrode-design/
+```
+
+**第 3 步：直接用一句话告诉 Agent**
+
+> 用 NTCDA 和芳香二胺设计低 HOMO–LUMO gap 的有机电极候选。先用 PubChem 搜索并构建分子；计算用我电脑上的 Gaussian（环境配置在 `my-local-env.json`），预算 50 次提交。
+
+Agent 会读取 `SKILL.md`，自动问你缺少的关键信息（例如用本机还是服务器、是否手动指定封端方式、有没有参考文献），然后生成任务文件并调用 `oea` 完成后续步骤。
+
+## 方式二：自己运行命令
+
+### 第 1 步：安装并检查
 
 ```bash
+python -m pip install -e .
 oea capabilities
-oea plan examples/minimal-auto.json --output runs/demo
-oea discover --run runs/demo
-oea build --run runs/demo
-oea prepare --run runs/demo
-oea report --run runs/demo
 ```
 
-或一步完成准备阶段：
+### 第 2 步：先跑一个不需要 Gaussian 的演示
 
 ```bash
 oea run examples/minimal-auto.json --output runs/demo
 ```
 
-`examples/minimal-auto.json` 只显式给出两类单体（PMDA 与乙二胺/对苯二胺清单），其余规则由 `auto` 模式解析：反应模板和封端模板自动选择 `dianhydride-diamine-imidization-v1` / `ab-nh-ch-capped-v1`，计算协议补全默认值并在 `resolution-report.json` 记录来源。
+这条命令会完成“检索/读取单体 → 构建分子 → 生成构象和 Gaussian 输入”，不会提交计算。结果在 `runs/demo/`：
 
-其他示例：
+- `candidates.json`：生成的候选分子
+- `geometry-report.json`：三维构象是否成功
+- `inputs/*.gjf`：Gaussian 输入预览
+- `report.md`：阶段汇总
+- `resolution-report.json`：哪些设置是自动推断、哪些是模板默认值
 
-- `examples/ntcda-diamines.json`：NTCDA + PubChem 芳香伯二胺类别检索。
-- `examples/fixed-diamine.json`：固定对苯二胺，检索环状二酐。
-- `examples/multiple-monomers.json`：多种二酐 × 多种二胺。
-- `examples/drafts/literature-driven.json`：等待文献阅读后填写协议字段的草稿。
-- `configs/environments/`：本机、SSH+PBS、SSH+Slurm、已登录 Slurm 四种待填环境模板。
-
-离线检查示例与文档链接：
-
-```bash
-python scripts/validate_design.py
-```
-
-## 使用真实参考文件
-
-1. 在任务 JSON 的 `references` 中放入本地相对路径（正文/SI）或 DOI/URL。示例：
+`examples/minimal-auto.json` 里只写了 PMDA 和 12 个二胺；封端方式、计算协议等会按 `auto` 模式自动选择并记录来源。要换成自己的单体，复制这个文件，只改 `components.a` 和 `components.b` 即可：
 
 ```json
-"references": [
-  {"id": "paper-1", "kind": "file", "path": "references/paper.pdf", "role": "main_text"},
-  {"id": "si-1", "kind": "file", "path": "references/si.pdf", "role": "supporting_information", "parent_id": "paper-1"}
-]
+"components": {
+  "a": {"role": "dianhydride", "input": {"mode": "smiles", "value": "你的二酐 SMILES"}, "max_candidates": 1},
+  "b": {"role": "diamine", "input": {"mode": "list", "items": [
+    {"mode": "smiles", "value": "二胺1 SMILES"},
+    {"mode": "name", "value": "二胺2 的 PubChem 名称"}
+  ]}, "max_candidates": 10}
+}
 ```
 
-2. 抽取页级文本与证据：
+如果只固定一种二酐、想自动搜二胺，把 `b.input` 改成：
+
+```json
+{"mode": "class", "value": "aromatic_primary_diamine"}
+```
+
+### 第 3 步：配置 Gaussian 并真正计算
+
+1. 复制一份环境模板，例如本机：
+
+   ```bash
+   cp configs/environments/local-computer.json my-local-env.json
+   ```
+
+2. 打开 `my-local-env.json`，填写并保存：
+   - `configured`: 改成 `true`
+   - `gaussian.executable`: Gaussian 可执行文件路径（或改用 `gaussian.wrapper`）
+   - `work_dir`、`scratch_dir`: 可写目录
+   - `resources.cores`、`resources.memory_gb`: 核数和内存
+
+3. 检查配置：
+
+   ```bash
+   oea doctor --environment my-local-env.json
+   ```
+
+4. 复制一份任务文件，把 `"execution": {"mode": "prepare_only", ...}` 改成 `"mode": "execute"`。
+
+5. 运行计算（本地直接运行，或服务器 SSH/PBS/Slurm 都可以）：
+
+   ```bash
+   oea run 你的任务.json --output runs/demo --environment my-local-env.json --execute
+   oea watch --run runs/demo --environment my-local-env.json --execute --poll-seconds 300 --max-hours 72
+   ```
+
+`watch` 会反复“提交/收集 / 主动学习选下一批”，直到筛选完成或超时。最终看 `runs/demo/report.md` 和 `runs/demo/labels.csv`。
+
+如果你要连服务器：复制 `configs/environments/ssh-slurm-server.json` 或 `ssh-pbs-server.json`，填好 SSH config 别名（或 host/user）和调度器字段；服务器连接方式与调度器（`pbs`/`slurm`）分开填写。不要填写密码或私钥内容。
+
+### 用参考文献决定计算方法
+
+把论文 PDF 放进任务所在目录，在任务 JSON 的 `references` 中写相对路径，然后执行：
 
 ```bash
-oea literature path/to/task.json --output runs/demo-literature
+oea literature 你的任务.json --output runs/demo-literature
 ```
 
-3. Agent 或使用者阅读 `runs/demo-literature/` 下各页文本和 `method-evidence.json`，确认哪些参数来自论文、哪些未报告或冲突，然后在任务 JSON 中填写 `resolution.mode`（`literature` 或 `hybrid`）与 `resolution.explicit_overrides`，再 `oea plan ...`。抽取结果是“需要上下文复核”的候选值，不会自动覆盖任务。
+程序会生成逐页文本和 `method-evidence.json`（页码、摘录、候选方法/基组/溶剂等）。阅读后把确认的设置写入任务 JSON 的 `resolution.explicit_overrides`，再正常运行上面的流程。详细步骤见 [docs/usage.md](docs/usage.md)。
 
-## Gaussian 计算环境
+## 常用命令速查
 
-复制一份模板并填写为 `configured: true`：
+| 命令 | 作用 |
+| --- | --- |
+| `oea capabilities` | 查看支持的算法、连接方式和调度器 |
+| `oea run task.json --output runs/demo` | 准备阶段（不提交计算） |
+| `oea doctor --environment env.json` | 检查 Gaussian 环境配置 |
+| `oea run task.json --output runs/demo --environment env.json --execute` | 执行一轮计算 |
+| `oea watch --run runs/demo --environment env.json --execute` | 持续执行主动学习直到完成 |
+| `oea report --run runs/demo` | 重新生成报告 |
+| `oea literature task.json --output runs/lit` | 抽取参考文献方法和证据 |
+| `python scripts/validate_design.py` | 离线检查示例和环境文件 |
 
-```bash
-cp configs/environments/local-computer.json my-local-env.json
-# 编辑 my-local-env.json：gaussian.executable 或 wrapper 二选一、work_dir、scratch_dir、cores、memory_gb
-oea doctor --environment my-local-env.json
-```
+其他步骤命令：`oea plan`、`oea discover`、`oea build`、`oea prepare`、`oea submit`、`oea collect`、`oea advance`、`oea restart`、`oea reconcile`。
 
-- 本机（`target=local_computer`）：`connection.method=local`，`scheduler.kind=none`，直接执行 Gaussian。
-- 服务器 SSH（`remote_server` + `connection.method=ssh`）：使用现有 SSH config 别名或 host/user，`authentication` 仅 `ssh_config` 或 `agent`，必须 `host_key_policy=strict`；不要写入密码/私钥内容。文件通过 SSH 标准输入/输出传输。
-- 已在服务器上（`connection.method=already_on_server`）：引擎直接在当前机器运行，不再建立 SSH。
-- 调度器独立选择：`none`（直接运行）、`pbs`（qsub/qstat）、`slurm`（sbatch/squeue）。PBS 可用 `queue/account/walltime`；Slurm 可用 `partition/account/walltime`。
-- `gaussian.wrapper` 约定为接收 `.gjf` 标准输入、输出 Gaussian 日志到标准输出的包装程序（若需 `g16.sh <id>` 风格包装器，请在包装器内部完成参数适配）。
+## 重要说明
 
-真实计算前把任务 JSON 的 `execution.mode` 从 `prepare_only` 改为 `execute`（这是显式授权开关，二者缺一不可）：
+- 当前只支持一个已验证的封端模型 `ab-nh-ch-capped-v1`（二酐侧 N–H，二胺侧 C–H）；其他连接方式会明确拒绝。
+- 默认四算法；用户指定算法列表时只运行指定算法。至少 10 个有效标签且至少 2 个骨架分组才会训练。
+- 仅支持中性闭壳层单重态和单段几何优化；未做频率计算时 `minimum_verified=false`。
+- 真实 Gaussian 16/09 端到端实算未在仓库自动化测试中验证；请先用小预算试算。
+- 文献正则提取只是线索，需要 Agent/人结合原文页码复核。
 
-```bash
-oea run path/to/task.json --output runs/demo --environment my-local-env.json --execute
-# 主动学习多轮循环（每轮重新提交/收集/选样直到 complete 或超时）
-oea watch --run runs/demo --environment my-local-env.json --execute --poll-seconds 300 --max-hours 72
-```
+## 完整文档
 
-也可以分步执行：`oea submit --run ... --environment ... --execute`、`oea collect --run ...`、`oea advance --run ...`、`oea restart --run ... --execute`、`oea reconcile --run ... --id ... --scheduler-id ...`、`oea report --run ...`。
-
-## 主动学习筛选
-
-任务默认 `screening.mode=active_learning`。省略 `screening.algorithms` 时运行四种算法：`ridge`、`tanimoto_krr`、`random_forest`、`extra_trees`；显式给出非空列表时只运行所选算法。
-
-- 无历史标签时，从可用候选按完整分子图指纹最远点采样得到共同初始集。
-- 各分支训练集 = 共同初始标签 + 本分支此前选中的已验收标签；选样只看本分支训练数据，共享已完成的同协议 DFT 结果。
-- 交叉验证按单体骨架分组，至少 10 个有效标签且至少 2 个分组才训练；不满足时明确报错而非伪造分数。
-- 预算按去重后的提交尝试计数（含重试）；`submission_unknown` 必须先核对调度器；终态失败不会阻塞后续轮次，并记录在拒绝表/报告中。
-- 输出：`labels.csv`、`report.md`、`round-comparison.json`、`branches/<算法>/round_xxx/{metrics,predictions,batch,training-labels}.json`。
-
-## 运行目录（典型）
-
-```text
-run/
-  request.json / resolved-task.json / resolution-report.json / manifest.json
-  state.sqlite
-  monomers.json / discovery-report.json / discovery-rejections.json
-  candidates.json / build-report.json / build-rejections.json
-  structures/*.mol / inputs/*.gjf
-  geometry-report.json / initial-selection.json
-  jobs/<candidate_id>/attempt_001/<id>.gjf|.out
-  branches/<algorithm>/round_001/{metrics,predictions,batch,training-labels}.json
-  branches/<algorithm>/final/...
-  labels.csv / round-comparison.json / report.md
-  environment.json
-```
-
-## 作为 Agent / Skill 使用
-
-1. 安装引擎并确认 `oea` 在 PATH 中（`oea capabilities` 可列出算法、传输、调度器能力）。
-2. 将 `skills/organic-electrode-design/` 整个目录放入你的 Agent 技能目录（例如 Claude Code 的个人技能目录 `~/.claude/skills/organic-electrode-design/`，或项目内 `.claude/skills/`；Codex 等支持同格式 Skill 的平台按其约定放置）。也可在 Claude Code 中直接打开本仓库并引用该 `SKILL.md`。
-3. 用自然语言给出两类单体和目标，例如：
-
-   > 用 NTCDA 与芳香二胺设计低 HOMO–LUMO gap 的有机电极候选；先用我的电脑计算（环境配置在 `my-local-env.json`），预算 50 次提交。
-
-Skill 会引导 Agent：先确认单体角色、封端/连接规则（手动或自动）、参考文献、计算环境，然后生成/检查任务 JSON，调用 `oea` 执行检索、构建、准备、计算与主动学习，并解释报告。具体操作规范见 [SKILL.md](skills/organic-electrode-design/SKILL.md)。
-
-## 文档导航
-
-- [架构与模块状态](docs/architecture.md)
-- [可迁移性与扩展规范](docs/portability.md)
-- [设计文件检查说明](docs/validation.md)
-- [任务与结果契约](skills/organic-electrode-design/references/contracts.md)
-- [二酐–二胺化学与建模规范](skills/organic-electrode-design/references/chemistry.md)
-- [手动/自动/文献规则解析](skills/organic-electrode-design/references/resolution.md)
-- [主动学习规范](skills/organic-electrode-design/references/active-learning.md)
-- [计算环境与连接规范](skills/organic-electrode-design/references/compute-environment.md)
-- [可用性验收记录](reports/READINESS.md)
-
-## 已知限制
-
-- 仅支持中性闭壳层单重态、单段几何优化（不支持频率/Link1/开放壳层）。
-- 当前只有一个已验证反应/封端模板 `ab-nh-ch-capped-v1`；新连接或端基需独立定义、验证后再加入。
-- 产物为虚拟枚举结构（`feasibility_status=virtual_unverified`），生成结构不代表已合成或已实验验证。
-- 文献抽取基于文本正则与页码证据，扫描 PDF 或结构图需 OCR/视觉复核；缺失字段保持未解决。
-- 真实 Gaussian 16/09 的端到端实算未包含在自动化测试中；`oea doctor` 只能确认配置与命令可访问，不能替代小规模试算。
-- PubChem 服务可用性、限速与查询结果数量由外部决定；达到上限会标记 `truncated=true`。
+- [详细使用指南（中文）](docs/usage.md) / [Detailed Usage Guide (English)](docs/usage.en.md)
+- [Agent Skill 说明](skills/organic-electrode-design/SKILL.md)
+- [任务配置字段说明](skills/organic-electrode-design/references/contracts.md)
+- [计算环境与连接方式](skills/organic-electrode-design/references/compute-environment.md)
+- [主动学习规则](skills/organic-electrode-design/references/active-learning.md)
+- [测试说明](docs/validation.md) / [可用性验收记录](reports/READINESS.md)
 
 ## 许可证
 
