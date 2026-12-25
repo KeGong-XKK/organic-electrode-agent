@@ -15,16 +15,17 @@
 | 接口（当前实现） | 责任 | 不应依赖 |
 | --- | --- | --- |
 | `discovery.PubChem` / `discover_component` | 名称解析、类别/子结构搜索、批量结构读取、来源保存 | 反应编辑、Gaussian |
-| `chemistry.construct` / `sites` | 支持范围、位点识别、连接枚举、原子映射、后置校验 | 单体名称、服务器路径 |
+| `templates.py`（声明式模板） | 模板 schema 校验、角色位点识别、偶联/封端操作、原子映射、元素守恒、模板匹配与示例验证 | 单体名称、服务器路径、任意代码执行 |
+| `chemistry.construct` / `sites` | 兼容入口，委托通用模板引擎 | 单体名称、服务器路径 |
 | `chemistry.geometry` | 构象与质量检查 | 任务 ID 格式、训练轮数 |
 | `gaussian_parser.parse` | 日志验收、单位规范、续算坐标 | 单体属于哪个家族 |
 | `execution.Executor` | 提交、状态、取消/核对、回执解析 | 分子化学规则 |
 | `literature.read_references` | 原文页文本定位、证据提取、不确定项 | 擅自改变用户指定配置 |
 | `config.resolve` / `load_environment` | 合并用户、文献、模板与环境设置 | 将实验合成方法混作量化方法 |
 
-接口边界由模块文件划分；未来接入新反应模板或后端时，应在独立模块中定义 `template_id/version`、输入角色、位点约束、允许模型策略、参数、原子守恒/变换规则、失败原因和测试算例。化学插件增加新反应；仅更换二酐或二胺分子不需要修改代码。
+接口边界由模块文件划分；反应模板以声明式 JSON 定义（`template_id`、`model_id`、角色 `label`/位点 SMARTS/约束、偶联与封端操作、`formula_delta`、`validation_examples`），保存在 `src/organic_electrode/template_data/` 或由任务 `template_files` 提供。新增反应通常只需编写并校验模板 JSON（`oea template validate`），无需修改引擎代码；仅更换单体分子不需要修改模板。
 
-当前 `ab-nh-ch-capped-v1` 是二酐–二胺模型策略，不得迁移为所有反应的默认端基。未来增加亚胺、酰胺等连接时，需独立定义和验证其成键与封端；引擎会明确拒绝不支持的 `reaction_template`/`model.template`。
+已内置：`dianhydride-diamine-imidization-v1`（旧 `ab-nh-ch-capped-v1`）、`diacid-diamine-amide-v1`、`dialdehyde-diamine-imine-v1`、`diisocyanate-diol-urethane-v1`、`diacid-diol-ester-v1`。旧 `ab-nh-ch-capped-v1` 是二酐–二胺模型策略，不得迁移为所有反应的默认端基；新模板默认保留未反应端基。不支持的 `reaction_template`/`model.template` 或角色标签会明确拒绝；多候选模板自动匹配报歧义。
 
 ## 平台、环境与安装
 
@@ -44,7 +45,9 @@
 3. **至少三种二酐与四类二胺骨架**：已测 PMDA、NTCDA、BTDA；二胺覆盖乙二胺类、苯二胺、杂芳二胺、非对称二胺。
 4. **单胺/多胺/酰胺/盐/自由基/重叠位点明确拒绝**：已测；开链酸酐由环拓扑检查拒绝（未单独测试用例时由 `sites` 逻辑保证）。
 5. **local/PBS/Slurm 仅换环境配置**：调度脚本与参数校验已测；本机执行适配已实现，真实集群待用户环境验证。
-6. **多来源去重/协议隔离**：`discover_component` 保留多来源并去重已测；`protocol_id` 与任务摘要隔离已实现。
+6. **多来源去重/协议隔离**：`discover_component` 保留多来源并去重已测；`protocol_id` 与任务摘要隔离（摘要含 `resolved_template`、排除 `execution`）已实现。
+7. **通用反应模板**：5 个内置模板的示例构建、schema 反例、自定义模板文件、自动/显式匹配与连接来源优先级已测。
+8. **长路径与运行实例隔离**：Windows 长路径原子写、独立 `run_id`、目标目录拒绝覆盖、SQLite 关闭已测。
 7. **文献类型**：文本抽取流程已测（TXT 多文献冲突、缺失文件、DOI 未获取全文）；真实扫描 PDF/正文+SI 的 OCR/视觉复核需使用者验证。
 
 以上为当前实现阶段的检查结果；真实 Gaussian 与真实集群/扫描版 PDF 的验收仍需在用户环境完成。

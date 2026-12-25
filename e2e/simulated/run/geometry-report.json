@@ -1,0 +1,134 @@
+{
+  "M-007842dd69ef5212afba": {
+    "status": "ready",
+    "path": "structures/M-007842dd69ef5212afba.mol",
+    "sha256": "d3d78016a1dba46719ad5769fc8bcffb2851a10312e5309014fac2fd959350f3",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": -1.9063225150932235,
+    "seed": 12020,
+    "embedded": 10,
+    "converged": 10,
+    "conformer_search_complete": false
+  },
+  "M-1f17420acc0b61258273": {
+    "status": "ready",
+    "path": "structures/M-1f17420acc0b61258273.mol",
+    "sha256": "270a96db512298e26bcd4b41bd10a2712649ab294e3e0afb2330b614f4554b23",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 24.653756496047627,
+    "seed": 12020,
+    "embedded": 10,
+    "converged": 10,
+    "conformer_search_complete": false
+  },
+  "M-2bc0c26c501f9974467f": {
+    "status": "ready",
+    "path": "structures/M-2bc0c26c501f9974467f.mol",
+    "sha256": "5bb23ec7bf1f691fcebe7ea39c1f4489985ac34e0b95fbba404b09e886276465",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 34.02857215926689,
+    "seed": 12020,
+    "embedded": 10,
+    "converged": 10,
+    "conformer_search_complete": false
+  },
+  "M-3632e7edc34dac18fc27": {
+    "status": "ready",
+    "path": "structures/M-3632e7edc34dac18fc27.mol",
+    "sha256": "b58ee275acb1539d467e01d6d4d398c6bce9d3b63e7bf059354210c26cd783cd",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": -6.971237837338826,
+    "seed": 12020,
+    "embedded": 10,
+    "converged": 10,
+    "conformer_search_complete": false
+  },
+  "M-41f4a1a0802e653840ce": {
+    "status": "ready",
+    "path": "structures/M-41f4a1a0802e653840ce.mol",
+    "sha256": "09e9f26bd618fac1958e48a3c416da4c3e28907acfaa32dc93185322db601baa",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 1.1119713635762354,
+    "seed": 12020,
+    "embedded": 10,
+    "converged": 10,
+    "conformer_search_complete": false
+  },
+  "M-911ef1dc6415271442d2": {
+    "status": "ready",
+    "path": "structures/M-911ef1dc6415271442d2.mol",
+    "sha256": "697aa41c81134fa0e088ad8f6d7f2fd0191b9d1072fa4e00b5413d3dc452ce7e",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 0.7450960290253346,
+    "seed": 12020,
+    "embedded": 10,
+    "converged": 10,
+    "conformer_search_complete": false
+  },
+  "M-bea6f14ac78f44696d4e": {
+    "status": "ready",
+    "path": "structures/M-bea6f14ac78f44696d4e.mol",
+    "sha256": "f0af39934bde865d6f2e25bbe0ab78dc65414437c8b1e678383dac70b624f4c3",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 8.234800166843563,
+    "seed": 12020,
+    "embedded": 10,
+    "converged": 10,
+    "conformer_search_complete": false
+  },
+  "M-c8713221ed48f10cfcba": {
+    "status": "ready",
+    "path": "structures/M-c8713221ed48f10cfcba.mol",
+    "sha256": "a0d27160cffb80162a28f5675d99c3d0cdb48294ce138cb2857bff470b9bd2a6",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 0.18741351904274772,
+    "seed": 12020,
+    "embedded": 10,
+    "converged": 10,
+    "conformer_search_complete": false
+  },
+  "M-e3abd0dcfbe340a11fec": {
+    "status": "ready",
+    "path": "structures/M-e3abd0dcfbe340a11fec.mol",
+    "sha256": "928e9503b72dd67d0f290002d03a7875d79a60ece32148b26e494c94ab744144",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 24.312345250143046,
+    "seed": 12020,
+    "embedded": 10,
+    "converged": 10,
+    "conformer_search_complete": false
+  },
+  "M-e9f6ce18402dde6d3f65": {
+    "status": "ready",
+    "path": "structures/M-e9f6ce18402dde6d3f65.mol",
+    "sha256": "a5479a79f72273af5ea2bcb3cca29b1ed63f17cd0f9cf380eab007da9261039f",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 0.5043138631217716,
+    "seed": 12020,
+    "embedded": 10,
+    "converged": 10,
+    "conformer_search_complete": false
+  },
+  "M-eef0b347c1452dafd41c": {
+    "status": "ready",
+    "path": "structures/M-eef0b347c1452dafd41c.mol",
+    "sha256": "b5f8a93167724aff02b1d6fde8aed331b4460dd058e88ea2673b25db374cf487",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 16.987837609591224,
+    "seed": 12020,
+    "embedded": 10,
+    "converged": 10,
+    "conformer_search_complete": false
+  },
+  "M-fca6dd06427f7d315225": {
+    "status": "ready",
+    "path": "structures/M-fca6dd06427f7d315225.mol",
+    "sha256": "68c74629a77205d87a9e90c6bbc67cc1c4b7b5ee9390a4ccdc45eeef5cc63f7a",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 0.6990842935501305,
+    "seed": 12020,
+    "embedded": 10,
+    "converged": 10,
+    "conformer_search_complete": false
+  }
+}

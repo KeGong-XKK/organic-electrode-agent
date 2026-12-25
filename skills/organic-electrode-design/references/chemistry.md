@@ -1,6 +1,6 @@
-# 二酐–二胺模板与建模规范
+# 反应模板与有限模型建模规范
 
-状态：已在 `src/organic_electrode/chemistry.py` 实现，并有 `tests/test_chemistry.py` 回归测试（PMDA、NTCDA、BTDA 与多种二胺；对单胺、多胺、酰胺、盐、自由基、重叠胺位点给出明确拒绝）。
+状态：通用声明式引擎在 `src/organic_electrode/templates.py`，内置模板在 `src/organic_electrode/template_data/`，`chemistry.py` 保留旧接口并委托通用引擎。5 个内置模板：二酐–二胺酰亚胺化（旧 `ab-nh-ch-capped-v1`）、二酸–二胺酰胺、二醛–二胺亚胺、二异氰酸酯–二醇聚氨酯、二酸–二醇聚酯；后四者默认保留未反应端基。模型、操作语义与 LLM 编写/验证流程见 [reaction-templates.md](reaction-templates.md)。以下先说明通用规则，再保留原二酐–二胺模板细则。
 
 ## 单体适用范围
 
@@ -12,13 +12,19 @@ B（二胺）：一个连通、中性、无自由基分子，恰有两个伯胺 
 
 含盐或多碎片输入返回错误或拒绝记录；未定义立体中心记录为未指定，首版不任意把一个生成构象当作唯一指定异构体。
 
-## 首个有限模型：A–B，A 侧 N–H、B 侧 C–H 封端
+## 通用位点、连接与计量校验（所有模板）
+
+每个模板声明两个角色槽位 `a`/`b` 及其实例 `label`（须与任务 `components.*.role` 一致）、`site_smarts`、`site_atoms`、`required_sites` 与 `constraints`（位点原子互不重叠；可选环原子/环尺寸约束与排除 SMARTS）。构建器枚举位点组合，按声明的 `coupling.operations` 与两侧 `capping` 操作编辑分子图；校验单连通、中性、无自由基、元素计数变化精确等于模板 `formula_delta`；按规范化去映射 SMILES 去重并保留全部 `attachment_maps`。任何未知字段、未知操作、位点数不符或元素不守恒都会被明确拒绝。
+
+## 旧模板：A–B，A 侧 N–H、B 侧 C–H 封端（`ab-nh-ch-capped-v1`）
 
 使用一份二酐 A 和一份二胺 B。B 的一个伯胺与 A 的一个酸酐位点酰亚胺化，形成 A–B 连接。A 的剩余酸酐位点将桥氧替换为 N–H，形成未取代酰亚胺端基；B 的剩余伯胺端去除 –NH2，在原来与该氮相连的碳上补 H，形成 C–H 封端。不要将末端氮替换为碳，也不要删除其相邻的碳骨架。
 
 模型模板标识为 `ab-nh-ch-capped-v1`。形式上的元素计数校验为 `formula(model) = formula(A) + formula(B) - H2 - O2`：连接酰亚胺化减少 H2O；剩余酸酐桥氧替换为 NH 增加 N、H 并减少 O；末端 NH2 用 H 封端减少 N、H。此式仅用于计算图的原子计数校验，不是完整真实合成反应方程。
 
 这是有限计算模型，不等于实际聚合物完整重复单元；去除末端胺属于建模操作，不能描述为已验证的合成步骤。候选可合成性单独标记 `feasibility_status=virtual_unverified`。
+
+**封端位置信息限制（重要）**：删除未反应 NH2 并在相邻碳补 H 会消除第二个胺连接位点的位置信息；例如邻、间、对苯二胺与同一二酐构建得到同一产物 ID 与 SMILES。该模型可比较所定义有限分子的轨道 gap，但不能区分被封端消除的位置异构效应，也不能直接用于真实聚合物性能排名；训练/报告中的样本数必须按唯一计算结构统计（见 `build-report.json` 的 `merged_duplicate_products`）。新模板默认保留未反应端基（COOH/NH2、CHO/NH2、NCO/OH 等）可缓解该问题，但模型长度/封端/构象/方法敏感性仍需独立验证。
 
 反应编辑实现（`construct()`）：
 

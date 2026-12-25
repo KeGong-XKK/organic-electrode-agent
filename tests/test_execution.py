@@ -1,3 +1,4 @@
+from pathlib import Path
 from types import SimpleNamespace
 
 from organic_electrode.execution import Executor
@@ -78,3 +79,86 @@ def test_closed_handles_purged_slurm_and_pbs_jobs(tmp_path):
     pbs.command = lambda args, cwd=None, timeout=60: SimpleNamespace(
         returncode=1, stdout="", stderr="qstat: Unknown Job Id 5.arrive")
     assert pbs.closed("5.arrive") is True
+
+
+def test_local_launch_refuses_existing_target_directory(tmp_path):
+    from pathlib import Path
+    work = tmp_path / "work"
+    scratch = tmp_path / "scratch"
+    work.mkdir()
+    scratch.mkdir()
+    value = {"configured": True, "target": "local_computer",
+             "connection": {"method": "local"}, "scheduler": {"kind": "none"},
+             "gaussian": {"executable": "placeholder"}, "work_dir": str(work),
+             "scratch_dir": str(scratch), "resources": {"cores": 1, "memory_gb": 1}}
+    executor = Executor(value)
+    target = executor.target_dir("R-abc", "M-1", 1)
+    Path(target).mkdir(parents=True)
+    local = tmp_path / "local"
+    local.mkdir()
+    (local / "M-1.gjf").write_text("x", encoding="utf-8")
+    try:
+        executor.launch(local, target, "M-1")
+    except ValueError as error:
+        assert "Target attempt directory already exists" in str(error)
+    else:
+        raise AssertionError("existing target directory was reused")
+
+
+def test_ssh_get_distinguishes_transport_failure_from_missing_file(tmp_path):
+    import organic_electrode.execution as execution
+    executor = Executor(env(tmp_path))
+    original = execution.subprocess.run
+    try:
+        execution.subprocess.run = lambda *a, **k: SimpleNamespace(
+            returncode=255, stdout=b"", stderr=b"ssh: connect to host cluster port 22: Connection timed out")
+        try:
+            executor.get("/remote/a.out", tmp_path / "a.out")
+        except ValueError as error:
+            assert "SSH read failed" in str(error)
+        else:
+            raise AssertionError("transport failure was treated as a missing file")
+        execution.subprocess.run = lambda *a, **k: SimpleNamespace(
+            returncode=1, stdout=b"", stderr=b"cat: /remote/a.out: No such file or directory")
+        assert executor.get("/remote/a.out", tmp_path / "a.out") == "missing"
+    finally:
+        execution.subprocess.run = original
+
+
+def test_file_args_input_mode_sets_gaussian_env_and_arguments(tmp_path):
+    import organic_electrode.execution as execution
+    work = tmp_path / "work"
+    scratch = tmp_path / "scratch"
+    work.mkdir()
+    scratch.mkdir()
+    value = {"configured": True, "target": "local_computer",
+             "connection": {"method": "local"}, "scheduler": {"kind": "none"},
+             "gaussian": {"executable": "F:/G09W/g09.exe", "wrapper": None, "input_mode": "file_args"},
+             "work_dir": str(work), "scratch_dir": str(scratch),
+             "resources": {"cores": 1, "memory_gb": 1}}
+    executor = Executor(value)
+    local = tmp_path / "local"
+    local.mkdir()
+    (local / "M-1.gjf").write_text("x", encoding="utf-8")
+    target = executor.target_dir("R-test", "M-1", 1)
+    calls = []
+    original = execution.subprocess.run
+
+    def fake_run(args, **kwargs):
+        calls.append((args, kwargs))
+        (Path(kwargs["cwd"]) / "M-1.out").write_text("ok", encoding="utf-8")
+        return SimpleNamespace(returncode=0)
+
+    try:
+        execution.subprocess.run = fake_run
+        result = executor.launch(local, target, "M-1")
+    finally:
+        execution.subprocess.run = original
+    assert result["returncode"] == 0
+    args, kwargs = calls[0]
+    assert args == ["F:/G09W/g09.exe", "M-1.gjf", "M-1.out"]
+    assert kwargs["env"]["GAUSS_SCRDIR"] == str(scratch)
+    assert Path(kwargs["env"]["GAUSS_EXEDIR"]) == Path("F:/G09W")
+    script = executor.script(target, "M-1")
+    assert "export GAUSS_EXEDIR=" in script
+    assert "F:/G09W/g09.exe M-1.gjf M-1.out" in script

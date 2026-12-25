@@ -1,0 +1,123 @@
+{
+  "M-0045db755619647ace83": {
+    "status": "ready",
+    "path": "structures/M-0045db755619647ace83.mol",
+    "sha256": "3171c042476e980472e5a9d9561e79467c7f63e21ac9f9942f100431882044d3",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 21.168352075762307,
+    "seed": 12020,
+    "embedded": 1,
+    "converged": 1,
+    "conformer_search_complete": false
+  },
+  "M-008bed536c6fcc1e813f": {
+    "status": "ready",
+    "path": "structures/M-008bed536c6fcc1e813f.mol",
+    "sha256": "39b550eacfb33c7b59f6cd9cdcf6fe8bc382915ddd177bd7084f3b587d1d5187",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 18.502434518361547,
+    "seed": 12020,
+    "embedded": 1,
+    "converged": 1,
+    "conformer_search_complete": false
+  },
+  "M-17323aff94fd9368db5b": {
+    "status": "ready",
+    "path": "structures/M-17323aff94fd9368db5b.mol",
+    "sha256": "a200930790f419663e494f7d28a9aebf97cd14d8f6f988658cc5039d5ebffe3c",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 48.4009225030681,
+    "seed": 12020,
+    "embedded": 1,
+    "converged": 1,
+    "conformer_search_complete": false
+  },
+  "M-1d6f476a695fd89535c3": {
+    "status": "ready",
+    "path": "structures/M-1d6f476a695fd89535c3.mol",
+    "sha256": "e642a82cd6d280d909448df0406eb4b252738d7fa980b11c2357af632e47f328",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 22.98223938547752,
+    "seed": 12020,
+    "embedded": 1,
+    "converged": 1,
+    "conformer_search_complete": false
+  },
+  "M-51b90b9d201a017df13d": {
+    "status": "ready",
+    "path": "structures/M-51b90b9d201a017df13d.mol",
+    "sha256": "d50dc76148f2d53c49c3f4ce71bcc4b7a999981dd4906618bd1553b4746c8f30",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 18.633322978368323,
+    "seed": 12020,
+    "embedded": 1,
+    "converged": 1,
+    "conformer_search_complete": false
+  },
+  "M-53bcc7b6fb25c7fe6cd2": {
+    "status": "ready",
+    "path": "structures/M-53bcc7b6fb25c7fe6cd2.mol",
+    "sha256": "0db0fa6bb031ae7c0b7fca7473745531f3535c60f454c75f5faf150316c374a8",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 3.2265412043409,
+    "seed": 12020,
+    "embedded": 1,
+    "converged": 1,
+    "conformer_search_complete": false
+  },
+  "M-865c2c963108f066ff0f": {
+    "status": "ready",
+    "path": "structures/M-865c2c963108f066ff0f.mol",
+    "sha256": "c2d39de623347dc01c6ff9b4305456a80efaf1552a9d4724ba932d9331752e9a",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 29.581799542279626,
+    "seed": 12020,
+    "embedded": 1,
+    "converged": 1,
+    "conformer_search_complete": false
+  },
+  "M-9eefe44e9434ee878c6b": {
+    "status": "ready",
+    "path": "structures/M-9eefe44e9434ee878c6b.mol",
+    "sha256": "5fd32edc6458a4441bd9f85e92c1357d43b32ce5a56f6b6edb5724e95b595dbc",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 34.578059859488555,
+    "seed": 12020,
+    "embedded": 1,
+    "converged": 1,
+    "conformer_search_complete": false
+  },
+  "M-ac2fdfc6c0e24732e75e": {
+    "status": "ready",
+    "path": "structures/M-ac2fdfc6c0e24732e75e.mol",
+    "sha256": "b11f39646a909bbf46a91e9a6f7feb27a79eebed560e94e9b6531473bc5d32f4",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 20.672447231522128,
+    "seed": 12020,
+    "embedded": 1,
+    "converged": 1,
+    "conformer_search_complete": false
+  },
+  "M-affa149f661229f5865c": {
+    "status": "ready",
+    "path": "structures/M-affa149f661229f5865c.mol",
+    "sha256": "d723f61ef9d0271e1b876e52d55e1913a9e5451bbedd84c170c87681d7445711",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 6.146438759122486,
+    "seed": 12020,
+    "embedded": 1,
+    "converged": 1,
+    "conformer_search_complete": false
+  },
+  "M-fb18e1c93ebda1b24cd8": {
+    "status": "ready",
+    "path": "structures/M-fb18e1c93ebda1b24cd8.mol",
+    "sha256": "9febf1db96f8344606e87e02a82f5edc7ababcc6cef16abdb8ba996ee7f7b851",
+    "forcefield": "MMFF94s",
+    "energy_kcal_mol": 63.07897536906801,
+    "seed": 12020,
+    "embedded": 1,
+    "converged": 1,
+    "conformer_search_complete": false
+  }
+}

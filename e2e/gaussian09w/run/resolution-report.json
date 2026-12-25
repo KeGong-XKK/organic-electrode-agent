@@ -1,0 +1,24 @@
+{
+  "field_defaults": {},
+  "explicit_overrides": {},
+  "literature_review": "not_supplied",
+  "connection_source": "user_specified",
+  "connection_priority": [
+    "user_specified",
+    "references",
+    "web_search",
+    "template_default"
+  ],
+  "evidence": [
+    {
+      "kind": "user",
+      "note": "User specified diacid-diamine-amide-v1 and a TEST-ONLY simple HF/STO-3G protocol to verify the pipeline with local Gaussian 09W; real protocols must come from the user or reviewed literature."
+    }
+  ],
+  "template": {
+    "template_id": "diacid-diamine-amide-v1",
+    "model_id": "ab-amide-open-v1",
+    "source": "builtin:diacid-diamine-amide-v1.json",
+    "digest": "6cc3528b1c275e9ae12502ea1cb2c609710e8861c01d05ee5e4b8cd42d5e97d6"
+  }
+}

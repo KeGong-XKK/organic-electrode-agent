@@ -17,12 +17,19 @@
 
 ## 起始集与轮次
 
-通用任务显式提供 `initial_samples`、`batch_size`、`max_rounds`；解析阶段核对初始样本数不超过候选预算和总提交预算。无额外历史标签时，首轮按完整产物指纹最远点采样（deterministic farthest-first Tanimoto）选共同初始集并先算 Gaussian。至少要求 10 个有效标签；`initial_samples` 必须 >= 10。
+通用任务可显式提供 `initial_samples`、`batch_size`、`max_rounds`；也可以省略 `initial_samples`/`batch_size` 或写 `"auto"`，由引擎根据**实际生成并完成几何准备的候选数 N** 自动调整初次计算/初始训练集与每轮批量：
+
+- `initial_samples`（auto）：N = 10 时取 10；N > 10 时取 `min(max(10, ceil(0.40*N)), N-1)`，再由 `budget.max_job_submissions` 封顶（至少 10，否则报错说明无法训练）。即小候选库使用较小的初始训练集，大候选库按约 40% 初始/至少留 1 个候选供主动选样。
+- `batch_size`（auto）：`max(1, min(10, ceil(0.10*N)))`。
+- 解析阶段 `config.resolve` 先按 `budget.max_candidates` 给出暂定值并标记 `initial_samples_policy`/`batch_size_policy = "auto_from_candidate_count"`；`prepare` 在 `build` 后按实际 ready 候选数重算并写入 `state["screening_effective"]`、`screening-report.json`、`prepare` 输出与 `report.md`。用户显式给出的数字保持 `explicit` 策略，仍须 >=10 且不超过候选数与提交预算。
+- 若实际候选数 <10，主动学习无法训练，应报告并请用户增加候选数。
+
+无额外历史标签时，首轮按完整产物指纹最远点采样（deterministic farthest-first Tanimoto）选共同初始集并先算 Gaussian。至少要求 10 个有效标签；`initial_samples` 必须 >= 10。
 
 每轮流程（`oea advance`）：
 
 1. 所有分支共享初始集；每个分支按“共同基线 + 本分支此前选中的已验收标签”独立训练，用 `GroupKFold`（最多 5 折）做分组交叉验证并生成指标。
-2. 每个分支对本分支尚未选中的候选预测，按预测 gap 升序、ID 升序取 `batch_size` 个，写入 `branch.rounds`，并保存 `branches/<algorithm>/round_NNN/{metrics,predictions,batch,training-labels}.json`。
+2. 每个分支对本分支尚未选中的候选预测，按预测 gap 升序、ID 升序取 `batch_size` 个，写入 `branch.rounds`，并保存 `branches/<algorithm>/round_NNN/{metrics,predictions,batch,training-labels}.json`。若终态失败使共同初始集中可用分子少于 `initial_samples`，`advance` 会用确定性最远点从未选中且 ready 的候选补足初始集（受总构建数与剩余提交预算限制），写入 `baseline` 与 `baseline_history` 并返回 `waiting_for_dft`。
 3. 所有分支的待算候选并集去重后提交 Gaussian；其他分支算过的候选在本分支仍可参与排名，只有被本分支选中时才把其标签纳入本分支训练集。
 4. 所有分支当轮所需标签验收完成（或终态失败已记录）后进入下一轮；达到 `max_rounds`、候选耗尽或无预测时该分支完成，最终重训并保存 `branches/<algorithm>/final/`。
 5. 当所有分支完成时状态为 `complete`。
@@ -38,7 +45,8 @@
 - 计算预算按去重后的新作业尝试计数，包含初始计算和续算（`max_job_submissions`）；并发受 `max_concurrent_jobs` 限制；每分子重试受 `max_retries_per_molecule` 限制。
 - 提交前检查本轮待提交并集与剩余预算；预算不足时保存待提交清单并暂停，不偏向先遍历的分支。
 - 同协议已验收标签可直接复用（共享 DFT）；不同计算协议不得混用标签，任务摘要变化必须新建运行。
-- 终态失败（非 `opt_step_limit` 的拒绝，或重试次数耗尽的 `opt_step_limit`）从该分支待算/训练中排除并保留在拒绝表与报告中；`opt_step_limit` 且仍有重试额度时可由 `restart` 用日志中最后已验证几何续算。`submission_unknown` 必须先 `reconcile` 才能继续。
+- `screening.failure_policy` 当前唯一支持 `global_shared_infeasible`：各分支的训练标签与预测保持分支本地（仅本分支选中过的成功标签进入训练），但共享去重 DFT 尝试与**全局**终态失败（不可行）集合——某分支确认失败的对象会从所有分支候选池排除。若论文声称算法完全独立，必须把该共享可行域条件与成本口径写清楚。
+- 终态失败（非 `opt_step_limit` 的拒绝，或重试次数耗尽的 `opt_step_limit`）从所有分支待算/训练中排除并保留在拒绝表与报告中；`opt_step_limit` 且仍有重试额度时可由 `restart` 用日志中最后已验证几何续算。`submission_unknown` 必须先 `reconcile` 才能继续。
 - 停止条件：达到最大轮数、候选耗尽、预算用尽或用户停止。默认不凭一个“足够小”的 gap 自动终止整个研究。
 
 ## 输出与解释
@@ -46,8 +54,9 @@
 `report()` 生成：
 
 - `labels.csv`：按 gap 升序的已验收 DFT 标签（含 HOMO/LUMO Hartree、gap_eV、protocol_id、minimum_verified、log 摘要）。
-- `round-comparison.json`：各算法每轮选中数、已验收数、预测 MAE（核对选样后被实测的批次）、批次中最低实测 gap。
-- `report.md`：阶段、标签/提交/拒绝计数、算法列表、实测 gap 排名表、拒绝尝试表，以及科学限制说明。
+- `round-comparison.json`：对象 `{failure_policy, rounds, global_cost, branch_cost}`；`rounds` 含各算法每轮选中数、已验收数、预测 MAE、批次中最低实测 gap；`global_cost` 含 `unique_molecules_attempted`、`unique_attempts`、`accepted_unique`、`failed_unique`、`failed_attempts`、`retried_molecules`；`branch_cost` 每分支含 `logical_queries`、`accepted_owned`、`failed_owned`、`shared_labels_used`。
+- `report.md`：阶段、标签/提交/拒绝计数、算法列表、有效主动学习规模（`Active learning sizes`）、失败策略与全局成本、分支成本表、`Active learning rounds` 表（每轮选中 ID/预测 gap/验收数/MAE/最低 gap）、实测 gap 排名表、拒绝尝试表，以及科学限制说明。
+- `screening-report.json`：`prepare` 写入的有效 `initial_samples`、`batch_size`、`max_rounds`、`ready_candidates` 与策略（auto/explicit）。
 - 分支目录中的 `metrics.json`、`predictions.json`、`training-labels.json` 等：保留预测与实测分离的证据。
 
 预测和实测必须分开报告；未做频率计算时 `minimum_verified=false`；有限模型轨道 gap 不是聚合物带隙或电极性能测量。算法比较不能仅凭不同训练集上的误差宣布胜者，应展示共同起点验证与逐轮前瞻结果。

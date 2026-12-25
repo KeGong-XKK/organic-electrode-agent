@@ -1,0 +1,87 @@
+{
+  "algorithm": "tanimoto_krr",
+  "parameters": {
+    "alpha": 0.1,
+    "fingerprint_weight": 0.8,
+    "descriptor_weight": 0.2,
+    "descriptor_rbf_gamma": 0.125,
+    "descriptor_scaling": "training_fold_standardization"
+  },
+  "training_ids": [
+    "M-0045db755619647ace83",
+    "M-008bed536c6fcc1e813f",
+    "M-17323aff94fd9368db5b",
+    "M-1d6f476a695fd89535c3",
+    "M-51b90b9d201a017df13d",
+    "M-53bcc7b6fb25c7fe6cd2",
+    "M-865c2c963108f066ff0f",
+    "M-9eefe44e9434ee878c6b",
+    "M-ac2fdfc6c0e24732e75e",
+    "M-affa149f661229f5865c",
+    "M-fb18e1c93ebda1b24cd8"
+  ],
+  "group_count": 6,
+  "metrics": {
+    "n": 11,
+    "mae_ev": 4.306804330273741,
+    "rmse_ev": 5.369636786863871,
+    "r2": -19.532214916329067
+  },
+  "fold_metrics": [
+    {
+      "fold": 1,
+      "n": 3,
+      "mae_ev": 8.773777161330699,
+      "rmse_ev": 8.77398443313872,
+      "r2": -85566.36617228335,
+      "top20_percent_size": 1,
+      "top20_percent_hits": 0,
+      "top20_percent_recall": 0.0,
+      "spearman": 0.5
+    },
+    {
+      "fold": 2,
+      "n": 2,
+      "mae_ev": 2.141465574578705,
+      "rmse_ev": 2.1415618507907754,
+      "r2": -262.8592642901325,
+      "top20_percent_size": 1,
+      "top20_percent_hits": 1,
+      "top20_percent_recall": 1.0,
+      "spearman": 0.9999999999999999
+    },
+    {
+      "fold": 3,
+      "n": 2,
+      "mae_ev": 2.0886310609705845,
+      "rmse_ev": 2.094716760573075,
+      "r2": -3374.3399917705524,
+      "top20_percent_size": 1,
+      "top20_percent_hits": 0,
+      "top20_percent_recall": 0.0,
+      "spearman": -0.9999999999999999
+    },
+    {
+      "fold": 4,
+      "n": 2,
+      "mae_ev": 1.92278835991429,
+      "rmse_ev": 1.9273900574284433,
+      "r2": -338.3479317612558,
+      "top20_percent_size": 1,
+      "top20_percent_hits": 0,
+      "top20_percent_recall": 0.0,
+      "spearman": -0.9999999999999999
+    },
+    {
+      "fold": 5,
+      "n": 2,
+      "mae_ev": 4.373873079045946,
+      "rmse_ev": 5.515281821895105,
+      "r2": -15.557737796989532,
+      "top20_percent_size": 1,
+      "top20_percent_hits": 0,
+      "top20_percent_recall": 0.0,
+      "spearman": -0.9999999999999999
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": "0.1",
+  "template_id": "diacid-diol-ester-v1",
+  "model_id": "ab-ester-open-v1",
+  "title": "Diacid-diol ester finite A-B model (terminal COOH/OH preserved)",
+  "roles": {
+    "a": {
+      "label": "diacid",
+      "site_smarts": "[CX3](=[OX1])[OX2H1]",
+      "site_atoms": {
+        "c": 0,
+        "o": 1,
+        "oh": 2
+      },
+      "required_sites": 2,
+      "constraints": {
+        "disjoint_sites": true,
+        "ring_atoms": [],
+        "ring_sizes": [],
+        "exclude_smarts": []
+      },
+      "class_queries": {}
+    },
+    "b": {
+      "label": "diol",
+      "site_smarts": "[OX2;H1]-[#6]",
+      "site_atoms": {
+        "o": 0,
+        "c": 1
+      },
+      "required_sites": 2,
+      "constraints": {
+        "disjoint_sites": true,
+        "ring_atoms": [],
+        "ring_sizes": [],
+        "exclude_smarts": [
+          "[OX2;H1]-[CX3](=[OX1])"
+        ]
+      },
+      "class_queries": {}
+    }
+  },
+  "coupling": {
+    "operations": [
+      {
+        "op": "bond",
+        "between": [
+          "b.o",
+          "a.c"
+        ],
+        "order": 1
+      },
+      {
+        "op": "delete_atom",
+        "target": "a.oh"
+      },
+      {
+        "op": "set_hydrogens",
+        "target": "b.o",
+        "count": 0
+      }
+    ],
+    "formula_delta": {
+      "H": -2,
+      "O": -1
+    }
+  },
+  "capping": {
+    "a": [],
+    "b": []
+  },
+  "formula_delta": {
+    "H": -2,
+    "O": -1
+  },
+  "trace": {
+    "ester_carbon_map": "a.coupled.c",
+    "ester_oxygen_map": "b.coupled.o"
+  },
+  "validation_examples": [
+    {
+      "a": "O=C(O)CCC(=O)O",
+      "b": "OCCO",
+      "expected_formula": "C6H10O5"
+    }
+  ]
+}

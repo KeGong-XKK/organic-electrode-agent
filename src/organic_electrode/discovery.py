@@ -11,6 +11,7 @@ from rdkit import Chem, DataStructs
 from rdkit.Chem import rdFingerprintGenerator
 from rdkit.Chem.Scaffolds import MurckoScaffold
 
+from . import templates as _templates
 from .chemistry import validate_monomer
 from .common import digest, now, read_json, save_json, need, WorkflowError
 
@@ -26,59 +27,69 @@ def scaffold_key(smiles):
 
 def select_diverse(records, limit, smiles_key="smiles"):
     """Pick up to ``limit`` records: one per ring scaffold first, then max-min Tanimoto.
-    Deterministic for a given input order; falls back to the input order when no selection is needed.
+
+    Uses O(N) memory: per-scaffold representatives use row-wise similarity sums
+    (pure input-order fallback for very large groups) and farthest-point sampling
+    keeps one running maximum-similarity array instead of an N x N matrix.
     """
     records = list(records)
     if len(records) <= limit:
         return records
-    fingerprints = []
-    groups = {}
+    fingerprints, valid, groups = [], [], {}
     for record in records:
-        mol = Chem.MolFromSmiles(record[smiles_key])
+        smiles = record[smiles_key]
+        mol = Chem.MolFromSmiles(smiles)
         if mol is None:
             continue
         index = len(fingerprints)
         fingerprints.append(DIVERSITY_FP.GetFingerprint(mol))
-        groups.setdefault(scaffold_key(record[smiles_key]), []).append(index)
+        valid.append(record)
+        scaffold = MurckoScaffold.MurckoScaffoldSmiles(mol=mol)
+        groups.setdefault("ring:" + scaffold if scaffold else "acyclic", []).append(index)
     count = len(fingerprints)
     if count <= limit:
-        return [record for record in records if Chem.MolFromSmiles(record[smiles_key]) is not None]
-    similarity = np.zeros((count, count), dtype=np.float32)
-    for index in range(count):
-        similarity[index] = DataStructs.BulkTanimotoSimilarity(fingerprints[index], fingerprints)
+        return valid
     representatives = []
     for members in groups.values():
         if len(members) == 1:
             representatives.append(members[0])
+        elif len(members) <= 1000:
+            member_fps = [fingerprints[index] for index in members]
+            best, best_sum = members[0], -1.0
+            for index in members:
+                total = float(np.sum(DataStructs.BulkTanimotoSimilarity(fingerprints[index], member_fps)))
+                if total > best_sum:
+                    best, best_sum = index, total
+            representatives.append(best)
         else:
-            block = similarity[np.ix_(members, members)]
-            representatives.append(members[int(np.argmax(block.sum(axis=1)))])
-    selected = []
-    chosen = np.zeros(count, dtype=bool)
+            representatives.append(members[0])
+    selected, chosen = [], set()
+    max_similarity = np.full(count, -1.0, dtype=np.float64)
 
     def add(index):
         selected.append(index)
-        chosen[index] = True
+        chosen.add(index)
+        similarity = DataStructs.BulkTanimotoSimilarity(fingerprints[index], fingerprints)
+        np.maximum(max_similarity, np.asarray(similarity, dtype=np.float64), out=max_similarity)
 
     def fill(candidates):
-        if not selected:
-            candidate_array = np.asarray(candidates, dtype=int)
-            block = similarity[np.ix_(candidate_array, candidate_array)]
-            add(int(candidate_array[int(np.argmax(block.sum(axis=1)))]))
-        while len(selected) < limit:
-            available = [index for index in candidates if not chosen[index]]
-            if not available:
-                break
-            max_similarity = similarity[np.ix_(available, selected)].max(axis=1)
-            add(available[int(np.argmin(max_similarity))])
+        pool = [index for index in candidates if index not in chosen]
+        if not selected and pool:
+            add(pool[0])
+            pool = pool[1:]
+        while len(selected) < limit and pool:
+            best = pool[int(np.argmin(max_similarity[pool]))]
+            add(best)
+            pool.remove(best)
 
     if len(representatives) >= limit:
         fill(sorted(representatives))
     else:
         for index in sorted(representatives):
             add(index)
-        fill([index for index in range(count) if not chosen[index]])
-    return [records[index] for index in selected]
+        fill([index for index in range(count) if index not in chosen])
+    return [valid[index] for index in selected]
+
 
 BASE = "https://pubchem.ncbi.nlm.nih.gov/rest/pug"
 # Disconnected SMARTS components are treated by PubChem as an AND of two distinct matches.
@@ -94,10 +105,11 @@ CLASS_QUERIES = {
 
 
 class PubChem:
-    def __init__(self, directory, settings, opener=urlopen, sleeper=time.sleep):
+    def __init__(self, directory, settings, opener=urlopen, sleeper=time.sleep, class_queries=None):
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True)
         self.settings, self.opener, self.sleep = settings, opener, sleeper
+        self.class_queries = {**CLASS_QUERIES, **(class_queries or {})}
         self.index_path = self.directory / "index.json"
         self.index = read_json(self.index_path) if self.index_path.exists() else {"requests": 0, "queries": {}}
 
@@ -147,7 +159,7 @@ class PubChem:
             result, query = {"IdentifierList": {"CID": [int(value)]}}, None
         else:
             need(mode == "class", "Unsupported input mode")
-            spec = CLASS_QUERIES.get(value)
+            spec = getattr(self, "class_queries", CLASS_QUERIES).get(value)
             need(spec is not None, "Unsupported class query; provide explicit names/SMILES")
             result, query = self.request(f"/compound/fastsubstructure/{spec['kind']}/cids/JSON",
                                          {spec["kind"]: spec["query"], "MaxRecords": cap})
@@ -168,23 +180,28 @@ class PubChem:
         return entries, truncated
 
 
-def discover_component(component, client):
+def discover_component(component, client, template=None, stats=None):
+    definition = template if template is not None else _templates.default_template()
+    _templates.role_spec(definition, component["role"])
     inp = component["input"]
     inputs = inp["items"] if inp["mode"] == "list" else [inp]
     cap = component["max_candidates"]
     accepted, rejected, truncated = {}, [], False
     database_input = any(entry["mode"] != "smiles" for entry in inputs)
+    raw_count = 0
     for entry in inputs:
         if entry["mode"] == "smiles":
             records = [{"smiles": entry["value"], "source": {"source_kind": "user_supplied", "input": entry}}]
             limited = False
         else:
             records, limited = client.resolve(entry, max(cap * 20, 100))
+        raw_count += len(records)
         truncated |= limited
         aromatic_only = (entry.get("mode") == "class" and entry.get("value") == "aromatic_primary_diamine")
         for record in records:
             try:
-                smiles = validate_monomer(record["smiles"], component["role"], aromatic=aromatic_only)
+                smiles = validate_monomer(record["smiles"], component["role"], aromatic=aromatic_only,
+                                          template=definition)
             except ValueError as error:
                 rejected.append({"stage": "monomer_validation", "input": record, "reason": str(error)})
                 continue
@@ -194,10 +211,19 @@ def discover_component(component, client):
                 accepted[smiles] = {"id": "S-" + digest(smiles)[:20], "smiles": smiles,
                                     "role": component["role"], "provenance": [record["source"]]}
     candidates = list(accepted.values())
-    if len(candidates) > cap:
+    capped = len(candidates) > cap
+    if capped:
         truncated = True
         if database_input:
             candidates = select_diverse(candidates, cap)
         else:
             candidates = candidates[:cap]
+    if stats is not None:
+        stats.update({
+            "input_entries": len(inputs), "raw_records": raw_count, "rejected": len(rejected),
+            "unique_valid": len(accepted), "cap": cap, "selected": len(candidates),
+            "truncated": truncated, "request_limit": max(cap * 20, 100),
+            "selection": ("diverse_scaffold_and_fingerprint" if database_input and capped
+                          else ("user_supplied_order" if not database_input else "input_order_within_cap")),
+        })
     return candidates, rejected, truncated

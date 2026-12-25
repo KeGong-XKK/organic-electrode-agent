@@ -57,3 +57,18 @@ def test_literature_reports_conflicts_and_missing_files(tmp_path):
     missing = {"references": [{"id": "x", "kind": "file", "path": "missing.pdf", "role": "main_text"}]}
     with pytest.raises(WorkflowError, match="Reference missing"):
         read_references(task_path, missing, tmp_path / "out2")
+
+
+def test_literature_extracts_parenthesized_basis_and_dispersion(tmp_path):
+    (tmp_path / "paper.txt").write_text(
+        "Geometry optimization used B3LYP/6-31G(d,p) with D3(BJ) in water.", encoding="utf-8")
+    task_path = tmp_path / "task.json"
+    task = {"references": [{"id": "p", "kind": "file", "path": "paper.txt", "role": "main_text"}]}
+    save_json(task_path, task)
+    report = read_references(task_path, task, tmp_path / "out")
+    assert any(value.lower() == "6-31g(d,p)" for value in report["candidate_values"]["quantum.basis"])
+    assert not any(value.lower() == "6-31g" for value in report["candidate_values"]["quantum.basis"])
+    assert any("d3(bj)" in value.lower() for value in report["candidate_values"]["quantum.dispersion"])
+    missing = [item for item in report["evidence"] if item["value"] is None]
+    assert missing and all(item["status"] == "not_detected_in_extracted_text" and item["absence_verified"] is False for item in missing)
+    assert report["not_detected_is_not_proof_of_absence"] is True

@@ -1,0 +1,97 @@
+{
+  "schema_version": "0.1",
+  "template_id": "diacid-diamine-amide-v1",
+  "model_id": "ab-amide-open-v1",
+  "title": "Diacid-diamine amide finite A-B model (terminal COOH/NH2 preserved)",
+  "roles": {
+    "a": {
+      "label": "diacid",
+      "site_smarts": "[CX3](=[OX1])[OX2H1]",
+      "site_atoms": {
+        "c": 0,
+        "o": 1,
+        "oh": 2
+      },
+      "required_sites": 2,
+      "constraints": {
+        "disjoint_sites": true,
+        "ring_atoms": [],
+        "ring_sizes": [],
+        "exclude_smarts": []
+      },
+      "class_queries": {}
+    },
+    "b": {
+      "label": "diamine",
+      "site_smarts": "[N;X3;H2;+0]-[#6]",
+      "site_atoms": {
+        "n": 0,
+        "c": 1
+      },
+      "required_sites": 2,
+      "constraints": {
+        "disjoint_sites": true,
+        "ring_atoms": [],
+        "ring_sizes": [],
+        "exclude_smarts": [
+          "[N]-[C,S,P](=[O,S,N])"
+        ]
+      },
+      "class_queries": {
+        "aromatic_primary_diamine": {
+          "kind": "smarts",
+          "query": "[NX3;H2]-c.[NX3;H2]-c"
+        }
+      }
+    }
+  },
+  "coupling": {
+    "operations": [
+      {
+        "op": "bond",
+        "between": [
+          "b.n",
+          "a.c"
+        ],
+        "order": 1
+      },
+      {
+        "op": "delete_atom",
+        "target": "a.oh"
+      },
+      {
+        "op": "set_hydrogens",
+        "target": "b.n",
+        "count": 1
+      }
+    ],
+    "formula_delta": {
+      "H": -2,
+      "O": -1
+    }
+  },
+  "capping": {
+    "a": [],
+    "b": []
+  },
+  "formula_delta": {
+    "H": -2,
+    "O": -1
+  },
+  "trace": {
+    "retained_amine_map": "b.coupled.n",
+    "carbonyl_c_map": "a.coupled.c"
+  },
+  "validation_examples": [
+    {
+      "a": "O=C(O)CCC(=O)O",
+      "b": "NCCN",
+      "expected_formula": "C6H12N2O3"
+    },
+    {
+      "a": "O=C(O)c1ccc(C(=O)O)cc1",
+      "b": "Nc1ccc(N)cc1",
+      "expected_formula": "C14H12N2O3"
+    }
+  ]
+}

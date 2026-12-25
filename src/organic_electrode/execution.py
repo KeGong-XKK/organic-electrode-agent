@@ -41,16 +41,23 @@ class Executor:
             result = subprocess.run(self.ssh_args() + [command], stdin=src, capture_output=True, timeout=60)
         need(result.returncode == 0, f"SSH upload failed: {result.stderr.decode(errors='replace')}")
 
+    TRANSPORT_MARKERS = ("ssh:", "connection refused", "connection timed out", "host key verification failed",
+                         "permission denied", "could not resolve hostname", "network is unreachable",
+                         "no route to host")
+
     def get(self, remote, local):
         result = subprocess.run(self.ssh_args() + [f"cat -- {shlex.quote(str(remote))}"], capture_output=True, timeout=60)
         if result.returncode != 0:
-            return False
+            stderr = result.stderr.decode(errors="replace") if isinstance(result.stderr, (bytes, bytearray)) else str(result.stderr)
+            if result.returncode == 255 or any(marker in stderr.lower() for marker in self.TRANSPORT_MARKERS):
+                raise WorkflowError("SSH read failed: " + stderr.strip())
+            return "missing"
         path = Path(local)
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(path.suffix + ".partial")
         temporary.write_bytes(result.stdout)
         os.replace(temporary, path)
-        return True
+        return "ok"
 
     def doctor(self):
         if self.remote:
@@ -82,6 +89,20 @@ class Executor:
             return str(PurePosixPath(self.env["work_dir"]) / relative)
         return str(Path(self.env["work_dir"]).resolve() / relative)
 
+    def gaussian_env(self):
+        """Environment for Gaussian: scratch directory and executable directory when derivable."""
+        g = self.env["gaussian"]
+        result = dict(os.environ, GAUSS_SCRDIR=self.env["scratch_dir"])
+        executable_dir = g.get("executable_dir")
+        if not executable_dir:
+            executable = g.get("executable") or g.get("wrapper")
+            candidate = Path(executable)
+            if candidate.is_absolute() or candidate.parent != Path("."):
+                executable_dir = str(candidate.resolve().parent)
+        if executable_dir:
+            result["GAUSS_EXEDIR"] = str(executable_dir)
+        return result
+
     def script(self, target, identifier):
         env = self.env
         resources, scheduler = env["resources"], env["scheduler"]
@@ -102,24 +123,42 @@ class Executor:
                     lines.append(f"#SBATCH --{flag}={scheduler[key]}")
         g = env["gaussian"]
         executable = g.get("executable") or g["wrapper"]
-        lines += ["set -eu", "cd " + shlex.quote(target), "export GAUSS_SCRDIR=" + shlex.quote(env["scratch_dir"]),
-                  f"{shlex.quote(executable)} < {identifier}.gjf > {identifier}.out 2>&1"]
+        lines += ["set -eu", "cd " + shlex.quote(target), "export GAUSS_SCRDIR=" + shlex.quote(env["scratch_dir"])]
+        executable_dir = self.gaussian_env().get("GAUSS_EXEDIR")
+        if executable_dir:
+            lines.append("export GAUSS_EXEDIR=" + shlex.quote(executable_dir))
+        if g.get("input_mode", "stdin") == "file_args":
+            lines.append(f"{shlex.quote(executable)} {identifier}.gjf {identifier}.out")
+        else:
+            lines.append(f"{shlex.quote(executable)} < {identifier}.gjf > {identifier}.out 2>&1")
         return "\n".join(lines) + "\n"
 
     def launch(self, local_dir, target, identifier):
         local_dir = Path(local_dir)
         if self.remote:
-            need(self.command(["mkdir", "-p", target]).returncode == 0, "Cannot create remote attempt directory")
+            parent = str(PurePosixPath(target).parent)
+            created = self.command(["sh", "-c", 'mkdir -p "$1" && mkdir "$2"', "sh", parent, target])
+            need(created.returncode == 0, "Target attempt directory already exists or cannot be created: " + str(target))
             self.put(local_dir / f"{identifier}.gjf", str(PurePosixPath(target) / f"{identifier}.gjf"))
         else:
-            Path(target).mkdir(parents=True, exist_ok=True)
+            try:
+                Path(target).mkdir(parents=True, exist_ok=False)
+            except FileExistsError as error:
+                raise WorkflowError("Target attempt directory already exists: " + str(target)) from error
             shutil.copyfile(local_dir / f"{identifier}.gjf", Path(target) / f"{identifier}.gjf")
         if self.scheduler == "none" and not self.remote:
-            executable = self.env["gaussian"].get("executable") or self.env["gaussian"]["wrapper"]
-            env = dict(os.environ, GAUSS_SCRDIR=self.env["scratch_dir"])
-            with open(Path(target) / f"{identifier}.gjf", "rb") as inp, open(Path(target) / f"{identifier}.out", "wb") as out:
-                result = subprocess.run([executable], stdin=inp, stdout=out, stderr=subprocess.STDOUT,
-                                        cwd=target, env=env, timeout=self.env.get("timeout_seconds", 86400))
+            gaussian = self.env["gaussian"]
+            executable = gaussian.get("executable") or gaussian["wrapper"]
+            env = self.gaussian_env()
+            if gaussian.get("input_mode", "stdin") == "file_args":
+                # Windows Gaussian 09W style: g09.exe input.gjf output.out
+                result = subprocess.run([executable, f"{identifier}.gjf", f"{identifier}.out"],
+                                        cwd=target, env=env, capture_output=True,
+                                        timeout=self.env.get("timeout_seconds", 86400))
+            else:
+                with open(Path(target) / f"{identifier}.gjf", "rb") as inp, open(Path(target) / f"{identifier}.out", "wb") as out:
+                    result = subprocess.run([executable], stdin=inp, stdout=out, stderr=subprocess.STDOUT,
+                                            cwd=target, env=env, timeout=self.env.get("timeout_seconds", 86400))
             return {"state": "finished", "scheduler_id": None, "returncode": result.returncode}
         script_path = local_dir / "submit.sh"
         write_text(script_path, self.script(target, identifier))
@@ -142,7 +181,7 @@ class Executor:
         dest = Path(local_dir) / f"{identifier}.out"
         source = str(PurePosixPath(target) / f"{identifier}.out") if self.remote else str(Path(target) / f"{identifier}.out")
         if self.remote:
-            return self.get(source, dest)
+            return self.get(source, dest) == "ok"
         if Path(source).exists():
             shutil.copyfile(source, dest)
             return True

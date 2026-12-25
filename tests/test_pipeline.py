@@ -69,6 +69,14 @@ def test_full_four_branch_loop_and_resume(tmp_path,task,fast_trees):
     w.submit(run,env,SimulatedExecutor);w.advance(run);w.report(run)
     assert len(SimulatedExecutor.launches)==count
     assert (run/'labels.csv').exists()
+    comparison=read_json(run/'round-comparison.json')
+    assert comparison['failure_policy']=='global_shared_infeasible'
+    assert comparison['global_cost']['unique_attempts']==count
+    assert comparison['global_cost']['accepted_unique']==len(state['labels'])
+    assert comparison['global_cost']['failed_unique']==0
+    assert len(comparison['branch_cost'])==4
+    assert all({'logical_queries','failed_owned','shared_labels_used'} <= set(row) for row in comparison['branch_cost'])
+    assert 'Failure policy: global_shared_infeasible' in (run/'report.md').read_text(encoding='utf-8')
 
 
 def test_unknown_submission_blocks_retry(tmp_path,task):
@@ -167,3 +175,125 @@ def test_step_limit_restart_recovers_geometry_and_finishes(tmp_path,task):
     assert bad in state["labels"]
     result=w.advance(run)
     assert result["status"]=="waiting_round_dft"
+
+
+def test_two_runs_with_same_task_get_distinct_instance_ids(tmp_path, task):
+    path = tmp_path / "task.json"
+    save_json(path, task)
+    run_a, run_b = tmp_path / "run_a", tmp_path / "run_b"
+    w.plan(path, run_a)
+    w.plan(path, run_b)
+    a, b = read_json(run_a / "manifest.json"), read_json(run_b / "manifest.json")
+    assert a["run_id"] != b["run_id"]
+    assert a["task_digest"] == b["task_digest"]
+
+
+def test_plan_allows_execution_mode_transition_same_directory(tmp_path, task):
+    task["execution"]["mode"] = "prepare_only"
+    path = tmp_path / "task.json"
+    save_json(path, task)
+    run = tmp_path / "run"
+    w.plan(path, run)
+    task["execution"]["mode"] = "execute"
+    save_json(path, task)
+    result = w.plan(path, run)
+    assert result["status"] == "execution_updated"
+    assert read_json(run / "resolved-task.json")["execution"]["mode"] == "execute"
+    history = read_json(run / "manifest.json")["authorization_history"]
+    assert history[-1]["from"] == "prepare_only" and history[-1]["to"] == "execute"
+    task["quantum"]["method"] = "PBE0"
+    save_json(path, task)
+    with pytest.raises(ValueError, match="different task"):
+        w.plan(path, run)
+
+
+def test_initial_set_replenishes_after_terminal_failure(tmp_path, task):
+    task["budget"]["max_retries_per_molecule"] = 0
+    run, env = setup_run(tmp_path, task)
+    state = w.state_load(run)
+    before = list(state["baseline"])
+    bad = before[0]
+
+    class OneFails(SimulatedExecutor):
+        def launch(self, local, target, identifier):
+            result = super().launch(local, target, identifier)
+            if identifier == bad:
+                path = Path(target) / f"{identifier}.out"
+                path.write_text(path.read_text().replace("#p B3LYP", "#p HF", 1))
+            return result
+
+    w.submit(run, env, OneFails)
+    w.collect(run, OneFails)
+    result = w.advance(run)
+    assert result["status"] == "waiting_for_dft"
+    assert result.get("replenished")
+    state = w.state_load(run)
+    assert len(state["baseline"]) == 11
+    assert set(before) <= set(state["baseline"])
+    assert state["baseline"][-1] not in before
+    assert state["baseline_history"][-1]["reason"] == "replenish_after_terminal_failure"
+
+
+def test_build_report_records_merged_duplicate_products(tmp_path, task):
+    task["components"]["a"].update(input={"mode": "smiles", "value": "O1C(=O)c2ccc3c4c(ccc(c24)C1=O)C(=O)OC3=O"}, max_candidates=1)
+    isomers = ["Nc1ccccc1N", "Nc1cccc(N)c1", "Nc1ccc(N)cc1"]
+    task["components"]["b"].update(input={"mode": "list", "items": [{"mode": "smiles", "value": value} for value in isomers]}, max_candidates=3)
+    task["budget"]["max_candidates"] = 10
+    path = tmp_path / "task.json"
+    save_json(path, task)
+    run = tmp_path / "run"
+    w.plan(path, run)
+    w.discover(run)
+    w.build(run)
+    report = read_json(run / "build-report.json")
+    assert report["candidate_count"] == len(read_json(run / "candidates.json"))
+    assert report["funnel"]["merged_duplicate_products"] > 0
+    assert report["template_id"] == "dianhydride-diamine-imidization-v1"
+
+
+def test_plan_build_prepare_with_amide_template(tmp_path, task):
+    from rdkit import Chem
+    task["reaction_template"] = "diacid-diamine-amide-v1"
+    task["components"]["a"].update(role="diacid", input={"mode": "smiles", "value": "O=C(O)CCC(=O)O"}, max_candidates=1)
+    task["components"]["b"].update(role="diamine", max_candidates=12)
+    task["model"]["template"] = "ab-amide-open-v1"
+    task["model"]["num_conformers"] = 1
+    task["resolution"]["explicit_overrides"] = {
+        "reaction_template": "diacid-diamine-amide-v1", "model.template": "ab-amide-open-v1"}
+    task["budget"].update(max_candidates=12, max_job_submissions=20)
+    task["screening"].update(initial_samples=10, batch_size=2, max_rounds=1)
+    path = tmp_path / "task.json"
+    save_json(path, task)
+    run = tmp_path / "run"
+    w.plan(path, run)
+    w.discover(run)
+    candidates = w.build(run)
+    result = w.prepare(run)
+    assert len(candidates) >= 10
+    assert all(row["template_id"] == "diacid-diamine-amide-v1" and row["model"] == "ab-amide-open-v1" for row in candidates)
+    assert result["status"] == "waiting_initial_dft"
+    manifest = read_json(run / "manifest.json")
+    assert manifest["template_id"] == "diacid-diamine-amide-v1"
+    assert manifest["connection_source"] == "user_specified"
+    report = read_json(run / "resolution-report.json")
+    assert report["template"]["template_id"] == "diacid-diamine-amide-v1"
+
+
+def test_prepare_adapts_auto_screening_sizes_to_actual_ready_candidates(tmp_path, task):
+    from organic_electrode.common import adaptive_batch_size, adaptive_initial_size
+    task["screening"].pop("initial_samples")
+    task["screening"].pop("batch_size")
+    task["budget"]["max_candidates"] = 30
+    run, _ = setup_run(tmp_path, task)
+    state = w.state_load(run)
+    ready = sum(1 for row in state["geometries"].values() if row["status"] == "ready")
+    expected_initial = adaptive_initial_size(ready, task["budget"]["max_job_submissions"])
+    expected_batch = adaptive_batch_size(ready)
+    assert state["screening_effective"]["ready_candidates"] == ready
+    assert state["screening_effective"]["initial_samples"] == expected_initial
+    assert state["screening_effective"]["batch_size"] == expected_batch
+    assert len(state["baseline"]) == expected_initial
+    profile = read_json(run / "screening-report.json")
+    assert profile["initial_samples"] == expected_initial
+    assert profile["initial_samples_policy"] == "auto_from_candidate_count"
+    assert profile["batch_size"] == expected_batch

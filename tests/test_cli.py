@@ -27,3 +27,20 @@ def test_cli_plan_minimal_auto_example(tmp_path, capsys):
     assert report["field_defaults"]["reaction_template"].startswith("auto_inferred")
     assert report["field_defaults"]["model.template"].startswith("auto_inferred")
     assert report["field_defaults"]["quantum.method"] == "template_default"
+
+
+def test_cli_lists_templates_and_validates_files(tmp_path, capsys):
+    assert cli.main(["capabilities"]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert len(result["templates"]) == 5
+    assert cli.main(["templates"]) == 0
+    listed = json.loads(capsys.readouterr().out)
+    assert len(listed) == 5 and all(item["source"].startswith("builtin:") for item in listed)
+    from organic_electrode.templates import TEMPLATE_DIR
+    assert cli.main(["template", "validate", str(TEMPLATE_DIR / "diacid-diamine-amide-v1.json")]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["valid"] is True
+    bad = tmp_path / "bad.json"
+    bad.write_text('{"schema_version": "0.1"}', encoding="utf-8")
+    assert cli.main(["template", "validate", str(bad)]) == 2
+    assert json.loads(capsys.readouterr().out)["valid"] is False

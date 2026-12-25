@@ -39,6 +39,10 @@ def parser():
     lit = sub.add_parser("literature")
     lit.add_argument("task", type=Path)
     lit.add_argument("--output", type=Path, required=True)
+    sub.add_parser("templates")
+    template = sub.add_parser("template")
+    template.add_argument("action", choices=["validate"])
+    template.add_argument("file", type=Path)
     return p
 
 
@@ -67,11 +71,34 @@ def main(argv=None):
     args = parser().parse_args(argv)
     try:
         if args.command == "capabilities":
+            from .templates import builtin_templates
+            templates = [{"template_id": identifier, "model_id": template["model_id"],
+                          "roles": {side: template["roles"][side]["label"] for side in ("a", "b")},
+                          "title": template["title"]}
+                         for identifier, template in sorted(builtin_templates().items())]
             result = {"version": __version__, "reaction": "dianhydride-diamine-imidization-v1",
                       "model": "ab-nh-ch-capped-v1", "algorithms": ["ridge", "tanimoto_krr", "random_forest", "extra_trees"],
                       "transport": ["local", "ssh", "already_on_server"], "scheduler": ["none", "pbs", "slurm"],
+                      "templates": templates,
+                      "connection_priority": ["user_specified", "references", "web_search", "template_default"],
                       "literature": "PDF/text extraction with page evidence; agent context/figure review required",
                       "real_gaussian_validation": "requires user's configured installation"}
+        elif args.command == "templates":
+            from .templates import registry
+            result = [{"template_id": identifier, "model_id": entry["definition"]["model_id"],
+                       "roles": {side: entry["definition"]["roles"][side]["label"] for side in ("a", "b")},
+                       "title": entry["definition"]["title"], "source": entry["source"],
+                       "digest": entry["digest"]}
+                      for identifier, entry in sorted(registry().items())]
+        elif args.command == "template":
+            from .templates import validate_template_file
+            try:
+                report = validate_template_file(args.file)
+            except (ValueError, OSError, KeyError) as error:
+                print(json.dumps({"valid": False, "error": str(error)}, ensure_ascii=False))
+                return 2
+            print(json.dumps(report, ensure_ascii=False, allow_nan=False))
+            return 0 if report["valid"] else 2
         elif args.command == "doctor":
             from .config import load_environment
             from .execution import Executor

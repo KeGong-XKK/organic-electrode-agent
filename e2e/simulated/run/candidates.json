@@ -1,0 +1,1798 @@
+[
+  {
+    "id": "M-007842dd69ef5212afba",
+    "product_smiles": "NCCCCNC(=O)c1ccc(C(=O)O)cc1",
+    "formula": "C12H16N2O3",
+    "attachment_maps": [
+      {
+        "a_site": 0,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][NH2:18]",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 0,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 18,
+          "b.c": 17
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13]",
+        "retained_amine_map": 18,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 1,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][NH2:18])[cH:11][cH:12]1",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 8
+      },
+      {
+        "a_site": 1,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 18,
+          "b.c": 17
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+        "retained_amine_map": 18,
+        "carbonyl_c_map": 8
+      }
+    ],
+    "model": "ab-amide-open-v1",
+    "template_id": "diacid-diamine-amide-v1",
+    "feasibility_status": "virtual_unverified",
+    "unspecified_stereo": 0,
+    "parents": [
+      {
+        "a": "S-376fcef08775f61d9f28",
+        "b": "S-d574ec25db044a05d1af",
+        "a_smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+        "b_smiles": "NCCCCN",
+        "attachment_maps": [
+          {
+            "a_site": 0,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][NH2:18]",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 0,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 18,
+              "b.c": 17
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13]",
+            "retained_amine_map": 18,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 1,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][NH2:18])[cH:11][cH:12]1",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 8
+          },
+          {
+            "a_site": 1,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 18,
+              "b.c": 17
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+            "retained_amine_map": 18,
+            "carbonyl_c_map": 8
+          }
+        ]
+      }
+    ],
+    "cv_group": "G-6a567a647b3a2ae5",
+    "cv_scope": "held_out_b_scaffolds_other_component_may_be_shared"
+  },
+  {
+    "id": "M-1f17420acc0b61258273",
+    "product_smiles": "Cc1cc(N)ccc1NC(=O)c1ccc(C(=O)O)cc1",
+    "formula": "C15H14N2O3",
+    "attachment_maps": [
+      {
+        "a_site": 0,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 21,
+          "b.c": 20
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:21][c:20]1[c:14]([CH3:13])[cH:15][c:16]([NH2:17])[cH:18][cH:19]1",
+        "retained_amine_map": 21,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 1,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 21,
+          "b.c": 20
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:21][c:20]2[c:14]([CH3:13])[cH:15][c:16]([NH2:17])[cH:18][cH:19]2)[cH:11][cH:12]1",
+        "retained_amine_map": 21,
+        "carbonyl_c_map": 8
+      }
+    ],
+    "model": "ab-amide-open-v1",
+    "template_id": "diacid-diamine-amide-v1",
+    "feasibility_status": "virtual_unverified",
+    "unspecified_stereo": 0,
+    "parents": [
+      {
+        "a": "S-376fcef08775f61d9f28",
+        "b": "S-f27e1cea534e03d8cf65",
+        "a_smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+        "b_smiles": "Cc1cc(N)ccc1N",
+        "attachment_maps": [
+          {
+            "a_site": 0,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 21,
+              "b.c": 20
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:21][c:20]1[c:14]([CH3:13])[cH:15][c:16]([NH2:17])[cH:18][cH:19]1",
+            "retained_amine_map": 21,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 1,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 21,
+              "b.c": 20
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:21][c:20]2[c:14]([CH3:13])[cH:15][c:16]([NH2:17])[cH:18][cH:19]2)[cH:11][cH:12]1",
+            "retained_amine_map": 21,
+            "carbonyl_c_map": 8
+          }
+        ]
+      }
+    ],
+    "cv_group": "G-3575e13941d78da3",
+    "cv_scope": "held_out_b_scaffolds_other_component_may_be_shared"
+  },
+  {
+    "id": "M-2bc0c26c501f9974467f",
+    "product_smiles": "Nc1ccc2cc(NC(=O)c3ccc(C(=O)O)cc3)ccc2c1",
+    "formula": "C18H14N2O3",
+    "attachment_maps": [
+      {
+        "a_site": 0,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][c:14]1[cH:15][cH:16][c:17]2[cH:18][c:19]([NH2:20])[cH:21][cH:22][c:23]2[cH:24]1",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 0,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 20,
+          "b.c": 19
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:20][c:19]1[cH:18][c:17]2[cH:16][cH:15][c:14]([NH2:13])[cH:24][c:23]2[cH:22][cH:21]1",
+        "retained_amine_map": 20,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 1,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][c:14]2[cH:15][cH:16][c:17]3[cH:18][c:19]([NH2:20])[cH:21][cH:22][c:23]3[cH:24]2)[cH:11][cH:12]1",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 8
+      },
+      {
+        "a_site": 1,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 20,
+          "b.c": 19
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:20][c:19]2[cH:18][c:17]3[cH:16][cH:15][c:14]([NH2:13])[cH:24][c:23]3[cH:22][cH:21]2)[cH:11][cH:12]1",
+        "retained_amine_map": 20,
+        "carbonyl_c_map": 8
+      }
+    ],
+    "model": "ab-amide-open-v1",
+    "template_id": "diacid-diamine-amide-v1",
+    "feasibility_status": "virtual_unverified",
+    "unspecified_stereo": 0,
+    "parents": [
+      {
+        "a": "S-376fcef08775f61d9f28",
+        "b": "S-05d1f3c1ea9c247c46d0",
+        "a_smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+        "b_smiles": "Nc1ccc2cc(N)ccc2c1",
+        "attachment_maps": [
+          {
+            "a_site": 0,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][c:14]1[cH:15][cH:16][c:17]2[cH:18][c:19]([NH2:20])[cH:21][cH:22][c:23]2[cH:24]1",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 0,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 20,
+              "b.c": 19
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:20][c:19]1[cH:18][c:17]2[cH:16][cH:15][c:14]([NH2:13])[cH:24][c:23]2[cH:22][cH:21]1",
+            "retained_amine_map": 20,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 1,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][c:14]2[cH:15][cH:16][c:17]3[cH:18][c:19]([NH2:20])[cH:21][cH:22][c:23]3[cH:24]2)[cH:11][cH:12]1",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 8
+          },
+          {
+            "a_site": 1,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 20,
+              "b.c": 19
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:20][c:19]2[cH:18][c:17]3[cH:16][cH:15][c:14]([NH2:13])[cH:24][c:23]3[cH:22][cH:21]2)[cH:11][cH:12]1",
+            "retained_amine_map": 20,
+            "carbonyl_c_map": 8
+          }
+        ]
+      }
+    ],
+    "cv_group": "G-e57e0ab2bc000dd0",
+    "cv_scope": "held_out_b_scaffolds_other_component_may_be_shared"
+  },
+  {
+    "id": "M-3632e7edc34dac18fc27",
+    "product_smiles": "Nc1ccc(NC(=O)c2ccc(C(=O)O)cc2)cn1",
+    "formula": "C13H11N3O3",
+    "attachment_maps": [
+      {
+        "a_site": 0,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][c:14]1[cH:15][cH:16][c:17]([NH2:18])[n:19][cH:20]1",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 1,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][c:14]2[cH:15][cH:16][c:17]([NH2:18])[n:19][cH:20]2)[cH:11][cH:12]1",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 8
+      }
+    ],
+    "model": "ab-amide-open-v1",
+    "template_id": "diacid-diamine-amide-v1",
+    "feasibility_status": "virtual_unverified",
+    "unspecified_stereo": 0,
+    "parents": [
+      {
+        "a": "S-376fcef08775f61d9f28",
+        "b": "S-80243c9637fc247a348c",
+        "a_smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+        "b_smiles": "Nc1ccc(N)nc1",
+        "attachment_maps": [
+          {
+            "a_site": 0,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][c:14]1[cH:15][cH:16][c:17]([NH2:18])[n:19][cH:20]1",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 1,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][c:14]2[cH:15][cH:16][c:17]([NH2:18])[n:19][cH:20]2)[cH:11][cH:12]1",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 8
+          }
+        ]
+      }
+    ],
+    "cv_group": "G-8e234a1b926afcff",
+    "cv_scope": "held_out_b_scaffolds_other_component_may_be_shared"
+  },
+  {
+    "id": "M-41f4a1a0802e653840ce",
+    "product_smiles": "NCCCCCCCCNC(=O)c1ccc(C(=O)O)cc1",
+    "formula": "C16H24N2O3",
+    "attachment_maps": [
+      {
+        "a_site": 0,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][CH2:19][CH2:20][CH2:21][NH2:22]",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 0,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 22,
+          "b.c": 21
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:22][CH2:21][CH2:20][CH2:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13]",
+        "retained_amine_map": 22,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 1,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][CH2:19][CH2:20][CH2:21][NH2:22])[cH:11][cH:12]1",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 8
+      },
+      {
+        "a_site": 1,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 22,
+          "b.c": 21
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:22][CH2:21][CH2:20][CH2:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+        "retained_amine_map": 22,
+        "carbonyl_c_map": 8
+      }
+    ],
+    "model": "ab-amide-open-v1",
+    "template_id": "diacid-diamine-amide-v1",
+    "feasibility_status": "virtual_unverified",
+    "unspecified_stereo": 0,
+    "parents": [
+      {
+        "a": "S-376fcef08775f61d9f28",
+        "b": "S-56c85bb00eba5d57c0e4",
+        "a_smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+        "b_smiles": "NCCCCCCCCN",
+        "attachment_maps": [
+          {
+            "a_site": 0,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][CH2:19][CH2:20][CH2:21][NH2:22]",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 0,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 22,
+              "b.c": 21
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:22][CH2:21][CH2:20][CH2:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13]",
+            "retained_amine_map": 22,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 1,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][CH2:19][CH2:20][CH2:21][NH2:22])[cH:11][cH:12]1",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 8
+          },
+          {
+            "a_site": 1,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 22,
+              "b.c": 21
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:22][CH2:21][CH2:20][CH2:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+            "retained_amine_map": 22,
+            "carbonyl_c_map": 8
+          }
+        ]
+      }
+    ],
+    "cv_group": "G-6a567a647b3a2ae5",
+    "cv_scope": "held_out_b_scaffolds_other_component_may_be_shared"
+  },
+  {
+    "id": "M-911ef1dc6415271442d2",
+    "product_smiles": "NCCCCCCCNC(=O)c1ccc(C(=O)O)cc1",
+    "formula": "C15H22N2O3",
+    "attachment_maps": [
+      {
+        "a_site": 0,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][CH2:19][CH2:20][NH2:21]",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 0,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 21,
+          "b.c": 20
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:21][CH2:20][CH2:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13]",
+        "retained_amine_map": 21,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 1,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][CH2:19][CH2:20][NH2:21])[cH:11][cH:12]1",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 8
+      },
+      {
+        "a_site": 1,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 21,
+          "b.c": 20
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:21][CH2:20][CH2:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+        "retained_amine_map": 21,
+        "carbonyl_c_map": 8
+      }
+    ],
+    "model": "ab-amide-open-v1",
+    "template_id": "diacid-diamine-amide-v1",
+    "feasibility_status": "virtual_unverified",
+    "unspecified_stereo": 0,
+    "parents": [
+      {
+        "a": "S-376fcef08775f61d9f28",
+        "b": "S-d94a2794ee65bd05ec94",
+        "a_smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+        "b_smiles": "NCCCCCCCN",
+        "attachment_maps": [
+          {
+            "a_site": 0,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][CH2:19][CH2:20][NH2:21]",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 0,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 21,
+              "b.c": 20
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:21][CH2:20][CH2:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13]",
+            "retained_amine_map": 21,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 1,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][CH2:19][CH2:20][NH2:21])[cH:11][cH:12]1",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 8
+          },
+          {
+            "a_site": 1,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 21,
+              "b.c": 20
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:21][CH2:20][CH2:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+            "retained_amine_map": 21,
+            "carbonyl_c_map": 8
+          }
+        ]
+      }
+    ],
+    "cv_group": "G-6a567a647b3a2ae5",
+    "cv_scope": "held_out_b_scaffolds_other_component_may_be_shared"
+  },
+  {
+    "id": "M-bea6f14ac78f44696d4e",
+    "product_smiles": "Nc1ccc(NC(=O)c2ccc(C(=O)O)cc2)nc1",
+    "formula": "C13H11N3O3",
+    "attachment_maps": [
+      {
+        "a_site": 0,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 18,
+          "b.c": 17
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:18][c:17]1[cH:16][cH:15][c:14]([NH2:13])[cH:20][n:19]1",
+        "retained_amine_map": 18,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 1,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 18,
+          "b.c": 17
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:18][c:17]2[cH:16][cH:15][c:14]([NH2:13])[cH:20][n:19]2)[cH:11][cH:12]1",
+        "retained_amine_map": 18,
+        "carbonyl_c_map": 8
+      }
+    ],
+    "model": "ab-amide-open-v1",
+    "template_id": "diacid-diamine-amide-v1",
+    "feasibility_status": "virtual_unverified",
+    "unspecified_stereo": 0,
+    "parents": [
+      {
+        "a": "S-376fcef08775f61d9f28",
+        "b": "S-80243c9637fc247a348c",
+        "a_smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+        "b_smiles": "Nc1ccc(N)nc1",
+        "attachment_maps": [
+          {
+            "a_site": 0,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 18,
+              "b.c": 17
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:18][c:17]1[cH:16][cH:15][c:14]([NH2:13])[cH:20][n:19]1",
+            "retained_amine_map": 18,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 1,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 18,
+              "b.c": 17
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:18][c:17]2[cH:16][cH:15][c:14]([NH2:13])[cH:20][n:19]2)[cH:11][cH:12]1",
+            "retained_amine_map": 18,
+            "carbonyl_c_map": 8
+          }
+        ]
+      }
+    ],
+    "cv_group": "G-8e234a1b926afcff",
+    "cv_scope": "held_out_b_scaffolds_other_component_may_be_shared"
+  },
+  {
+    "id": "M-c8713221ed48f10cfcba",
+    "product_smiles": "NCCCCCNC(=O)c1ccc(C(=O)O)cc1",
+    "formula": "C13H18N2O3",
+    "attachment_maps": [
+      {
+        "a_site": 0,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][NH2:19]",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 0,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 19,
+          "b.c": 18
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13]",
+        "retained_amine_map": 19,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 1,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][NH2:19])[cH:11][cH:12]1",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 8
+      },
+      {
+        "a_site": 1,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 19,
+          "b.c": 18
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+        "retained_amine_map": 19,
+        "carbonyl_c_map": 8
+      }
+    ],
+    "model": "ab-amide-open-v1",
+    "template_id": "diacid-diamine-amide-v1",
+    "feasibility_status": "virtual_unverified",
+    "unspecified_stereo": 0,
+    "parents": [
+      {
+        "a": "S-376fcef08775f61d9f28",
+        "b": "S-10b307dfcb9b0b8ccc6f",
+        "a_smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+        "b_smiles": "NCCCCCN",
+        "attachment_maps": [
+          {
+            "a_site": 0,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][NH2:19]",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 0,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 19,
+              "b.c": 18
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13]",
+            "retained_amine_map": 19,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 1,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][NH2:19])[cH:11][cH:12]1",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 8
+          },
+          {
+            "a_site": 1,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 19,
+              "b.c": 18
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+            "retained_amine_map": 19,
+            "carbonyl_c_map": 8
+          }
+        ]
+      }
+    ],
+    "cv_group": "G-6a567a647b3a2ae5",
+    "cv_scope": "held_out_b_scaffolds_other_component_may_be_shared"
+  },
+  {
+    "id": "M-e3abd0dcfbe340a11fec",
+    "product_smiles": "Cc1cc(NC(=O)c2ccc(C(=O)O)cc2)ccc1N",
+    "formula": "C15H14N2O3",
+    "attachment_maps": [
+      {
+        "a_site": 0,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 17,
+          "b.c": 16
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:17][c:16]1[cH:15][c:14]([CH3:13])[c:20]([NH2:21])[cH:19][cH:18]1",
+        "retained_amine_map": 17,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 1,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 17,
+          "b.c": 16
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:17][c:16]2[cH:15][c:14]([CH3:13])[c:20]([NH2:21])[cH:19][cH:18]2)[cH:11][cH:12]1",
+        "retained_amine_map": 17,
+        "carbonyl_c_map": 8
+      }
+    ],
+    "model": "ab-amide-open-v1",
+    "template_id": "diacid-diamine-amide-v1",
+    "feasibility_status": "virtual_unverified",
+    "unspecified_stereo": 0,
+    "parents": [
+      {
+        "a": "S-376fcef08775f61d9f28",
+        "b": "S-f27e1cea534e03d8cf65",
+        "a_smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+        "b_smiles": "Cc1cc(N)ccc1N",
+        "attachment_maps": [
+          {
+            "a_site": 0,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 17,
+              "b.c": 16
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:17][c:16]1[cH:15][c:14]([CH3:13])[c:20]([NH2:21])[cH:19][cH:18]1",
+            "retained_amine_map": 17,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 1,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 17,
+              "b.c": 16
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:17][c:16]2[cH:15][c:14]([CH3:13])[c:20]([NH2:21])[cH:19][cH:18]2)[cH:11][cH:12]1",
+            "retained_amine_map": 17,
+            "carbonyl_c_map": 8
+          }
+        ]
+      }
+    ],
+    "cv_group": "G-3575e13941d78da3",
+    "cv_scope": "held_out_b_scaffolds_other_component_may_be_shared"
+  },
+  {
+    "id": "M-e9f6ce18402dde6d3f65",
+    "product_smiles": "NCCCCCCNC(=O)c1ccc(C(=O)O)cc1",
+    "formula": "C14H20N2O3",
+    "attachment_maps": [
+      {
+        "a_site": 0,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][CH2:19][NH2:20]",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 0,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 20,
+          "b.c": 19
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:20][CH2:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13]",
+        "retained_amine_map": 20,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 1,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][CH2:19][NH2:20])[cH:11][cH:12]1",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 8
+      },
+      {
+        "a_site": 1,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 20,
+          "b.c": 19
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:20][CH2:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+        "retained_amine_map": 20,
+        "carbonyl_c_map": 8
+      }
+    ],
+    "model": "ab-amide-open-v1",
+    "template_id": "diacid-diamine-amide-v1",
+    "feasibility_status": "virtual_unverified",
+    "unspecified_stereo": 0,
+    "parents": [
+      {
+        "a": "S-376fcef08775f61d9f28",
+        "b": "S-f771a8566f99c93ca295",
+        "a_smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+        "b_smiles": "NCCCCCCN",
+        "attachment_maps": [
+          {
+            "a_site": 0,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][CH2:19][NH2:20]",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 0,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 20,
+              "b.c": 19
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:20][CH2:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13]",
+            "retained_amine_map": 20,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 1,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][CH2:16][CH2:17][CH2:18][CH2:19][NH2:20])[cH:11][cH:12]1",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 8
+          },
+          {
+            "a_site": 1,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 20,
+              "b.c": 19
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:20][CH2:19][CH2:18][CH2:17][CH2:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+            "retained_amine_map": 20,
+            "carbonyl_c_map": 8
+          }
+        ]
+      }
+    ],
+    "cv_group": "G-6a567a647b3a2ae5",
+    "cv_scope": "held_out_b_scaffolds_other_component_may_be_shared"
+  },
+  {
+    "id": "M-eef0b347c1452dafd41c",
+    "product_smiles": "NCCNC(=O)c1ccc(C(=O)O)cc1",
+    "formula": "C10H12N2O3",
+    "attachment_maps": [
+      {
+        "a_site": 0,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][NH2:16]",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 0,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 16,
+          "b.c": 15
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:16][CH2:15][CH2:14][NH2:13]",
+        "retained_amine_map": 16,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 1,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][NH2:16])[cH:11][cH:12]1",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 8
+      },
+      {
+        "a_site": 1,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 16,
+          "b.c": 15
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+        "retained_amine_map": 16,
+        "carbonyl_c_map": 8
+      }
+    ],
+    "model": "ab-amide-open-v1",
+    "template_id": "diacid-diamine-amide-v1",
+    "feasibility_status": "virtual_unverified",
+    "unspecified_stereo": 0,
+    "parents": [
+      {
+        "a": "S-376fcef08775f61d9f28",
+        "b": "S-1bced32a59b44baa77ab",
+        "a_smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+        "b_smiles": "NCCN",
+        "attachment_maps": [
+          {
+            "a_site": 0,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][NH2:16]",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 0,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 16,
+              "b.c": 15
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:16][CH2:15][CH2:14][NH2:13]",
+            "retained_amine_map": 16,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 1,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][NH2:16])[cH:11][cH:12]1",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 8
+          },
+          {
+            "a_site": 1,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 16,
+              "b.c": 15
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+            "retained_amine_map": 16,
+            "carbonyl_c_map": 8
+          }
+        ]
+      }
+    ],
+    "cv_group": "G-6a567a647b3a2ae5",
+    "cv_scope": "held_out_b_scaffolds_other_component_may_be_shared"
+  },
+  {
+    "id": "M-fca6dd06427f7d315225",
+    "product_smiles": "NCCCNC(=O)c1ccc(C(=O)O)cc1",
+    "formula": "C11H14N2O3",
+    "attachment_maps": [
+      {
+        "a_site": 0,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][CH2:16][NH2:17]",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 0,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          3
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 2,
+          "a.o": 1,
+          "a.oh": 3,
+          "b.n": 17,
+          "b.c": 16
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:17][CH2:16][CH2:15][CH2:14][NH2:13]",
+        "retained_amine_map": 17,
+        "carbonyl_c_map": 2
+      },
+      {
+        "a_site": 1,
+        "b_site": 0,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 13,
+          "b.c": 14
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][CH2:16][NH2:17])[cH:11][cH:12]1",
+        "retained_amine_map": 13,
+        "carbonyl_c_map": 8
+      },
+      {
+        "a_site": 1,
+        "b_site": 1,
+        "template_id": "diacid-diamine-amide-v1",
+        "deleted_atom_maps": [
+          10
+        ],
+        "added_atom_maps": {},
+        "coupled_atom_maps": {
+          "a.c": 8,
+          "a.o": 9,
+          "a.oh": 10,
+          "b.n": 17,
+          "b.c": 16
+        },
+        "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:17][CH2:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+        "retained_amine_map": 17,
+        "carbonyl_c_map": 8
+      }
+    ],
+    "model": "ab-amide-open-v1",
+    "template_id": "diacid-diamine-amide-v1",
+    "feasibility_status": "virtual_unverified",
+    "unspecified_stereo": 0,
+    "parents": [
+      {
+        "a": "S-376fcef08775f61d9f28",
+        "b": "S-1e1c32ca864ff0fb41b8",
+        "a_smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+        "b_smiles": "NCCCN",
+        "attachment_maps": [
+          {
+            "a_site": 0,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:13][CH2:14][CH2:15][CH2:16][NH2:17]",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 0,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              3
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 2,
+              "a.o": 1,
+              "a.oh": 3,
+              "b.n": 17,
+              "b.c": 16
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[OH:10])[cH:11][cH:12]1)[NH:17][CH2:16][CH2:15][CH2:14][NH2:13]",
+            "retained_amine_map": 17,
+            "carbonyl_c_map": 2
+          },
+          {
+            "a_site": 1,
+            "b_site": 0,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 13,
+              "b.c": 14
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:13][CH2:14][CH2:15][CH2:16][NH2:17])[cH:11][cH:12]1",
+            "retained_amine_map": 13,
+            "carbonyl_c_map": 8
+          },
+          {
+            "a_site": 1,
+            "b_site": 1,
+            "template_id": "diacid-diamine-amide-v1",
+            "deleted_atom_maps": [
+              10
+            ],
+            "added_atom_maps": {},
+            "coupled_atom_maps": {
+              "a.c": 8,
+              "a.o": 9,
+              "a.oh": 10,
+              "b.n": 17,
+              "b.c": 16
+            },
+            "mapped_product_smiles": "[O:1]=[C:2]([OH:3])[c:4]1[cH:5][cH:6][c:7]([C:8](=[O:9])[NH:17][CH2:16][CH2:15][CH2:14][NH2:13])[cH:11][cH:12]1",
+            "retained_amine_map": 17,
+            "carbonyl_c_map": 8
+          }
+        ]
+      }
+    ],
+    "cv_group": "G-6a567a647b3a2ae5",
+    "cv_scope": "held_out_b_scaffolds_other_component_may_be_shared"
+  }
+]

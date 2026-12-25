@@ -1,0 +1,48 @@
+{
+  "template_id": "diacid-diamine-amide-v1",
+  "truncated": {
+    "a": false,
+    "b": false
+  },
+  "counts": {
+    "a": 1,
+    "b": 11
+  },
+  "diversity": {
+    "a": {
+      "molecules": 1,
+      "scaffolds": 1,
+      "selection": "user_supplied_order"
+    },
+    "b": {
+      "molecules": 11,
+      "scaffolds": 6,
+      "selection": "user_supplied_order"
+    }
+  },
+  "funnel": {
+    "a": {
+      "input_entries": 1,
+      "raw_records": 1,
+      "rejected": 0,
+      "unique_valid": 1,
+      "cap": 1,
+      "selected": 1,
+      "truncated": false,
+      "request_limit": 100,
+      "selection": "user_supplied_order"
+    },
+    "b": {
+      "input_entries": 11,
+      "raw_records": 11,
+      "rejected": 0,
+      "unique_valid": 11,
+      "cap": 11,
+      "selected": 11,
+      "truncated": false,
+      "request_limit": 220,
+      "selection": "user_supplied_order"
+    }
+  },
+  "coverage_note": "Bounded PubChem candidate snapshot (MaxRecords/max_requests); not exhaustive coverage of PubChem."
+}

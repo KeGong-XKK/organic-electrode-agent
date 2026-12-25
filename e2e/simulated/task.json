@@ -1,0 +1,115 @@
+{
+  "schema_version": "0.2",
+  "name": "E2E small test: diacid + diamine amide template",
+  "reaction_template": "diacid-diamine-amide-v1",
+  "components": {
+    "a": {
+      "role": "diacid",
+      "input": {
+        "mode": "smiles",
+        "value": "O=C(O)c1ccc(C(=O)O)cc1"
+      },
+      "max_candidates": 1
+    },
+    "b": {
+      "role": "diamine",
+      "input": {
+        "mode": "list",
+        "items": [
+          {
+            "mode": "smiles",
+            "value": "NCCN"
+          },
+          {
+            "mode": "smiles",
+            "value": "NCCCN"
+          },
+          {
+            "mode": "smiles",
+            "value": "NCCCCN"
+          },
+          {
+            "mode": "smiles",
+            "value": "NCCCCCN"
+          },
+          {
+            "mode": "smiles",
+            "value": "NCCCCCCN"
+          },
+          {
+            "mode": "smiles",
+            "value": "NCCCCCCCN"
+          },
+          {
+            "mode": "smiles",
+            "value": "NCCCCCCCCN"
+          },
+          {
+            "mode": "smiles",
+            "value": "NCCCCCCCCCN"
+          },
+          {
+            "mode": "smiles",
+            "value": "Nc1ccc(N)cc1"
+          },
+          {
+            "mode": "smiles",
+            "value": "Nc1ncc(N)cc1"
+          },
+          {
+            "mode": "smiles",
+            "value": "Cc1cc(N)ccc1N"
+          },
+          {
+            "mode": "smiles",
+            "value": "Nc1ccc2cc(N)ccc2c1"
+          }
+        ]
+      },
+      "max_candidates": 12
+    }
+  },
+  "discovery": {
+    "provider": "pubchem",
+    "max_requests": 100,
+    "max_retries": 3,
+    "use_cache": true
+  },
+  "model": null,
+  "quantum": null,
+  "budget": {
+    "max_candidates": 12,
+    "max_job_submissions": 30,
+    "max_concurrent_jobs": 2,
+    "max_retries_per_molecule": 2
+  },
+  "screening": {
+    "mode": "active_learning",
+    "objective": "minimize_gap",
+    "initial_samples": "auto",
+    "batch_size": "auto",
+    "max_rounds": 2,
+    "acquisition": "lowest_predicted_gap",
+    "branch_policy": "independent_shared_dft",
+    "failure_policy": "global_shared_infeasible"
+  },
+  "execution": {
+    "mode": "execute",
+    "environment": null
+  },
+  "task_kind": "design_request",
+  "resolution": {
+    "mode": "hybrid",
+    "allow_template_defaults": true,
+    "explicit_overrides": {},
+    "on_ambiguity": "record_alternatives_and_ask",
+    "connection_source": "user_specified",
+    "evidence": [
+      {
+        "kind": "user",
+        "note": "E2E test: user explicitly selected diacid-diamine-amide-v1 (amide linkage, open COOH/NH2 terminal groups)."
+      }
+    ]
+  },
+  "references": []
+}

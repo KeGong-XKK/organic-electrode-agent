@@ -1,0 +1,147 @@
+{
+  "schema_version": "0.1",
+  "template_id": "dianhydride-diamine-imidization-v1",
+  "model_id": "ab-nh-ch-capped-v1",
+  "title": "Dianhydride-diamine imidization finite A-B model (N-H / C-H caps)",
+  "notes": "Legacy validated model. The unused dianhydride site becomes an N-H imide cap; the unused diamine amine is removed and the attached carbon receives H. This cap removes the positional identity of the second amine connection site.",
+  "roles": {
+    "a": {
+      "label": "dianhydride",
+      "site_smarts": "[#6;R](=[#8])~[#8;R]~[#6;R](=[#8])",
+      "site_atoms": {
+        "c1": 0,
+        "o1": 1,
+        "bridge": 2,
+        "c2": 3,
+        "o2": 4
+      },
+      "required_sites": 2,
+      "constraints": {
+        "disjoint_sites": true,
+        "ring_atoms": [
+          "c1",
+          "bridge",
+          "c2"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "exclude_smarts": []
+      },
+      "class_queries": {}
+    },
+    "b": {
+      "label": "diamine",
+      "site_smarts": "[N;X3;H2;+0]-[#6]",
+      "site_atoms": {
+        "n": 0,
+        "c": 1
+      },
+      "required_sites": 2,
+      "constraints": {
+        "disjoint_sites": true,
+        "ring_atoms": [],
+        "ring_sizes": [],
+        "exclude_smarts": [
+          "[N]-[C,S,P](=[O,S,N])"
+        ]
+      },
+      "class_queries": {
+        "aromatic_primary_diamine": {
+          "kind": "smarts",
+          "query": "[NX3;H2]-c.[NX3;H2]-c"
+        }
+      }
+    }
+  },
+  "coupling": {
+    "operations": [
+      {
+        "op": "bond",
+        "between": [
+          "b.n",
+          "a.c1"
+        ],
+        "order": 1
+      },
+      {
+        "op": "bond",
+        "between": [
+          "b.n",
+          "a.c2"
+        ],
+        "order": 1
+      },
+      {
+        "op": "delete_atom",
+        "target": "a.bridge"
+      },
+      {
+        "op": "set_hydrogens",
+        "target": "b.n",
+        "count": 0
+      }
+    ],
+    "formula_delta": {
+      "H": -2,
+      "O": -1
+    }
+  },
+  "capping": {
+    "a": [
+      {
+        "op": "delete_atom",
+        "target": "a.bridge"
+      },
+      {
+        "op": "add_atom",
+        "id": "nh_n",
+        "element": "N",
+        "hydrogens": 1,
+        "bonds": [
+          {
+            "to": "a.c1",
+            "order": 1
+          },
+          {
+            "to": "a.c2",
+            "order": 1
+          }
+        ]
+      }
+    ],
+    "b": [
+      {
+        "op": "delete_atom",
+        "target": "b.n"
+      },
+      {
+        "op": "add_hydrogens",
+        "target": "b.c",
+        "delta": 1
+      }
+    ]
+  },
+  "formula_delta": {
+    "H": -2,
+    "O": -2
+  },
+  "trace": {
+    "retained_amine_map": "b.coupled.n",
+    "ch_carbon_map": "b.unused.c",
+    "nh_nitrogen_map": "add.nh_n"
+  },
+  "validation_examples": [
+    {
+      "a": "O1C(=O)c2ccc3c4c(ccc(c24)C1=O)C(=O)OC3=O",
+      "b": "NCCN",
+      "expected_formula": "C16H10N2O4"
+    },
+    {
+      "a": "O=C1OC(=O)c2cc3C(=O)OC(=O)c3cc12",
+      "b": "NCCN",
+      "expected_formula": "C12H8N2O4"
+    }
+  ]
+}

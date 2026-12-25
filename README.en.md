@@ -4,10 +4,10 @@
 
 GitHub repository: <https://github.com/KeGong-XKK/organic-electrode-agent>
 
-Give two monomer classes — dianhydride (A) and diamine (B) — and the tool automatically:
+Give two reactive monomer classes — built-in templates cover dianhydride+diamine, diacid+diamine, dialdehyde+diamine, diisocyanate+diol and diacid+diol; other classes can be authored by the agent as a declarative template JSON and validated. Connection/capping is resolved by **user specification > supplied references > web search > unique template default**. The tool automatically:
 
 1. searches PubChem online for candidate monomers (you may also give SMILES or names directly); when more valid molecules are found than the number to build, it selects a diverse subset covering different scaffold types and structural fingerprints;
-2. builds capped A–B finite molecular models, 3D conformers and Gaussian input files;
+2. builds A–B finite molecular models from a declarative reaction template, 3D conformers and Gaussian input files;
 3. runs Gaussian to compute HOMO–LUMO gaps and screens low-gap candidates with active learning (default: Ridge, Tanimoto-KRR, Random Forest, Extra Trees).
 
 > Note: products are virtual computational models; a finite-model orbital gap is not a real polymer band gap or electrode performance. Before real Gaussian calculations, validate a small sample in your own environment.
@@ -34,7 +34,7 @@ Copy the whole `skills/organic-electrode-design/` folder, for example for Claude
 
 > Use NTCDA and aromatic diamines to design low HOMO–LUMO gap organic-electrode candidates. First search PubChem and build 50 candidate molecules; compute with Gaussian on my computer (environment config in `my-local-env.json`) with at most 50 submissions.
 
-**You must explicitly specify how many candidate molecules to build** (state it in the conversation, or let the agent ask you first; it is stored as `budget.max_candidates`). The agent will not silently reuse the 20/50 numbers from examples. The agent also reads `SKILL.md` and asks for other key information (local vs server, manual vs automatic capping, references), then creates the task file and runs `oea` for the remaining steps.
+**You must explicitly specify how many candidate molecules to build** (state it in the conversation, or let the agent ask you first; it is stored as `budget.max_candidates`). The agent will not silently reuse the 20/50 numbers from examples. Before running any command, the agent reads `SKILL.md` and confirms: (1) the two monomer classes and which polymerizes with which, with fixed/list/searched inputs; (2) whether you specify the connection/capping mode, otherwise whether references exist, otherwise web search plus a validated declarative template; (3) how many candidate molecules to build (active-learning initial/batch sizes default to auto from the actual candidate count); (4) whether the calculation protocol is specified or comes from references; and before Gaussian submission, the execution environment. It then creates the task file and runs `oea` for the remaining steps.
 
 ## Option 2: Run commands yourself
 
@@ -120,7 +120,7 @@ Put the files near your task file (e.g. `references/paper.pdf`, `references/si.p
 
 > I have reference files: main text `references/paper.pdf` and SI `references/si.pdf`. First read the paper to determine the calculation method and model, then build 50 NTCDA–aromatic-diamine candidates and compute them with that protocol.
 
-The agent runs `oea literature` to extract page-level text and candidate parameters, reviews page numbers/excerpts, writes confirmed method/basis/dispersion/solvent settings into `resolution.explicit_overrides` in the task JSON with justification, and leaves unreported fields unresolved or clearly marked as template defaults.
+The agent runs `oea literature` to extract page-level text and candidate parameters, reviews page numbers/excerpts, writes confirmed method/basis/dispersion/solvent settings into `resolution.explicit_overrides` in the task JSON with justification, and leaves unreported fields unresolved or clearly marked as template defaults. When the user did not specify a connection/capping mode and supplied references, the agent derives the linkage and capping from the reviewed reference pages (recorded in `resolution.connection_source` / `resolution.evidence`); without references it searches the web for computational modeling conventions and records web evidence; only when both are inconclusive does it fall back to a role-unique built-in template and says so.
 
 **Option B: run it yourself**
 
@@ -153,7 +153,9 @@ Details: [docs/usage.en.md](docs/usage.en.md).
 
 | Command | Purpose |
 | --- | --- |
-| `oea capabilities` | Show supported algorithms, transports and schedulers |
+| `oea capabilities` | Show supported algorithms, built-in templates, transports and schedulers |
+| `oea templates` | List built-in reaction templates |
+| `oea template validate templates/custom.json` | Validate a custom declarative template and run its examples |
 | `oea run task.json --output runs/demo` | Preparation only (no job submission) |
 | `oea doctor --environment env.json` | Check Gaussian environment configuration |
 | `oea run task.json --output runs/demo --environment env.json --execute` | Run one calculation cycle |
@@ -167,15 +169,22 @@ Other step commands: `oea plan`, `oea discover`, `oea build`, `oea prepare`, `oe
 ## Important Notes
 
 - The number of candidate molecules to build is explicitly specified by the user (`budget.max_candidates`); the program never guesses it. “Number of molecules to build” and “Gaussian submission budget” are separate: the latter is controlled by `budget.max_job_submissions`.
+- Active-learning `initial_samples`/`batch_size` may be omitted or `"auto"`: after geometry preparation the engine derives them from the actual ready candidate count N (N=10 → 10; otherwise `min(max(10, ceil(0.4N)), N-1)`; batch `max(1, min(10, ceil(0.1N)))`) and reports them in `screening-report.json` and `report.md`. Fewer than 10 actual candidates is an explicit error.
+- Real tasks must take the calculation protocol from the user or verified references; simple smoke-test protocols (e.g. HF/STO-3G + Loose + CalcFC) are for workflow validation only, not scientific conclusions.
 - When PubChem database results exceed the build count, a diverse subset is selected by Murcko scaffold coverage + Morgan fingerprint diversity instead of taking only the first records; user-supplied SMILES lists keep their given order.
-- Only one validated capping model is supported: `ab-nh-ch-capped-v1` (N–H on the dianhydride side, C–H on the diamine side); other linkages are explicitly rejected.
+- Five declarative templates are built in: `dianhydride-diamine-imidization-v1` (legacy `ab-nh-ch-capped-v1`), `diacid-diamine-amide-v1`, `dialdehyde-diamine-imine-v1`, `diisocyanate-diol-urethane-v1`, `diacid-diol-ester-v1`; new templates keep unreacted terminal groups. Custom templates are referenced via task `template_files`, checked by `oea template validate`; the engine only interprets declarative JSON and never executes generated code.
+- The legacy N–H/C–H cap removes the second amine and adds H, so o/m/p phenylenediamines collapse to one product; count samples by unique computed structures (`merged_duplicate_products` in `build-report.json`).
 - Four algorithms are used by default; an explicit algorithm list runs only those selected. Training needs at least 10 accepted labels and 2 scaffold groups.
 - Only neutral closed-shell singlets and single-segment geometry optimization are supported; without frequency verification `minimum_verified=false`.
-- Real Gaussian 16/09 end-to-end calculations are not validated in automated tests; run a small-budget trial first.
-- Literature regex extraction provides leads only; an agent/human must review page evidence.
+- Real Gaussian 16/09 end-to-end calculations are not validated in automated tests; run a small-budget trial first. Windows Gaussian 09W/16W local execution requires `gaussian.input_mode: "file_args"` (`g09.exe input.gjf output.out`) and `gaussian.executable_dir` (or `GAUSS_EXEDIR` derived from an absolute executable path).
+- Literature regex extraction provides leads only; an agent/human must review page evidence; not-found fields are `not_detected_in_extracted_text` (`absence_verified=false`), not proof the paper omitted them.
+- Active-learning branches share deduplicated DFT attempts and the global terminal-failure set (`failure_policy=global_shared_infeasible`); see `round-comparison.json` / `report.md` for branch logical queries and global cost.
+- PubChem discovery is a bounded candidate snapshot (`MaxRecords`/`max_requests`) with funnel statistics; it is not exhaustive PubChem coverage.
+- Initial-set failures are replenished deterministically; changing only `execution.mode` from `prepare_only` to `execute` can reuse the run directory after re-running `plan`/`run`; other changes need a new directory.
 
 ## Full Documentation
 
+- [Documentation index](docs/README.md) / [Project file map](docs/file-map.md) / [End-to-end test flows](e2e/README.md)
 - [Detailed Usage Guide (Chinese)](docs/usage.md) / [Detailed Usage Guide (English)](docs/usage.en.md)
 - [Agent Skill](skills/organic-electrode-design/SKILL.md)
 - [Rule resolution and literature](skills/organic-electrode-design/references/resolution.md)
@@ -183,7 +192,8 @@ Other step commands: `oea plan`, `oea discover`, `oea build`, `oea prepare`, `oe
 - [Task configuration contract](skills/organic-electrode-design/references/contracts.md)
 - [Compute environment and connections](skills/organic-electrode-design/references/compute-environment.md)
 - [Active learning rules](skills/organic-electrode-design/references/active-learning.md)
-- [Validation and tests](docs/validation.md) / [Readiness report](reports/READINESS.md)
+- [Declarative reaction templates and connection/capping resolution](skills/organic-electrode-design/references/reaction-templates.md)
+- [Validation and tests](docs/validation.md) / [Readiness report](reports/READINESS.md) / [Scientific review](docs/reviews/SCI_REVIEW.md)
 
 ## License
 

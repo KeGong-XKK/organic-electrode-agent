@@ -1,0 +1,90 @@
+{
+  "schema_version": "0.1",
+  "template_id": "diisocyanate-diol-urethane-v1",
+  "model_id": "ab-urethane-open-v1",
+  "title": "Diisocyanate-diol urethane finite A-B model (terminal NCO/OH preserved)",
+  "roles": {
+    "a": {
+      "label": "diisocyanate",
+      "site_smarts": "[NX2;H0]=[CX2]=[OX1]",
+      "site_atoms": {
+        "n": 0,
+        "c": 1,
+        "o": 2
+      },
+      "required_sites": 2,
+      "constraints": {
+        "disjoint_sites": true,
+        "ring_atoms": [],
+        "ring_sizes": [],
+        "exclude_smarts": []
+      },
+      "class_queries": {}
+    },
+    "b": {
+      "label": "diol",
+      "site_smarts": "[OX2;H1]-[#6]",
+      "site_atoms": {
+        "o": 0,
+        "c": 1
+      },
+      "required_sites": 2,
+      "constraints": {
+        "disjoint_sites": true,
+        "ring_atoms": [],
+        "ring_sizes": [],
+        "exclude_smarts": [
+          "[OX2;H1]-[CX3](=[OX1])"
+        ]
+      },
+      "class_queries": {}
+    }
+  },
+  "coupling": {
+    "operations": [
+      {
+        "op": "bond",
+        "between": [
+          "a.n",
+          "a.c"
+        ],
+        "order": 1
+      },
+      {
+        "op": "bond",
+        "between": [
+          "b.o",
+          "a.c"
+        ],
+        "order": 1
+      },
+      {
+        "op": "set_hydrogens",
+        "target": "a.n",
+        "count": 1
+      },
+      {
+        "op": "set_hydrogens",
+        "target": "b.o",
+        "count": 0
+      }
+    ],
+    "formula_delta": {}
+  },
+  "capping": {
+    "a": [],
+    "b": []
+  },
+  "formula_delta": {},
+  "trace": {
+    "urethane_nitrogen_map": "a.coupled.n",
+    "urethane_oxygen_map": "b.coupled.o"
+  },
+  "validation_examples": [
+    {
+      "a": "O=C=NCCCCCCN=C=O",
+      "b": "OCCO",
+      "expected_formula": "C10H18N2O4"
+    }
+  ]
+}

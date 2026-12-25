@@ -13,10 +13,11 @@ Your input: dianhydride A + diamine B (name / SMILES / CID / class query / list)
    ↓ oea prepare    ETKDG conformers + MMFF pre-optimization + Gaussian .gjf
    ↓ oea submit/collect/watch  run Gaussian, validate logs, get HOMO–LUMO gap
    ↓ active learning  default Ridge / Tanimoto-KRR / Random Forest / Extra Trees branches
+Template/connection: input monomer classes (built-in dianhydride+diamine, diacid+diamine, dialdehyde+diamine, diisocyanate+diol, diacid+diol, or custom template files); priority user specification > references > web search > unique template default
 Output: labels.csv, report.md, round-comparison.json, per-round predictions/metrics under branches/
 ```
 
-Only one validated model template is supported: `ab-nh-ch-capped-v1` (A–B linkage, N–H cap on the dianhydride side, C–H cap on the diamine side). Only neutral closed-shell singlets and single-segment geometry optimization are supported.
+Five declarative templates are built in: legacy `dianhydride-diamine-imidization-v1` (`ab-nh-ch-capped-v1`), `diacid-diamine-amide-v1`, `dialdehyde-diamine-imine-v1`, `diisocyanate-diol-urethane-v1`, `diacid-diol-ester-v1`; custom templates are referenced through `template_files` and checked by `oea template validate`. Only neutral closed-shell singlets and single-segment geometry optimization are supported.
 
 ## 2. Installation
 
@@ -69,8 +70,12 @@ Notes:
 - **The user must explicitly specify how many molecules to build**: `budget.max_candidates` is the total number of unique candidate molecules after construction/deduplication; there is no implicit default. The `20` in the JSON above is only an example. `components.a.max_candidates` / `components.b.max_candidates` are per-side discovery/validation caps and must be large enough to produce the target count (set a fixed side to 1). After building, check `candidate_count` and `truncated` in `build-report.json`; if fewer molecules were produced than requested, report the shortfall and reason honestly. If the user has not stated a number in the conversation, the agent must ask before writing the task.
 - `budget.max_candidates` (how many molecules to build) and `budget.max_job_submissions` (how many Gaussian submissions are allowed, including retries) are separate; clarify when the user says "compute N molecules" is ambiguous.
 - Input `mode`: `smiles`, `name` (PubChem name lookup), `cid` (PubChem CID), `class` (`aromatic_primary_diamine` / `primary_diamine` / `cyclic_dianhydride`), or `list` mixing multiple entries.
-- `resolution.mode`: `manual` / `auto` / `literature` / `hybrid`. `auto`/`hybrid` selects the only validated template and records its origin; explicit `model.template` or `explicit_overrides` takes precedence.
+- `reaction_template`: built-in template ID or custom ID from `template_files`; `resolution.mode`: `manual` / `auto` / `literature` / `hybrid`. `auto`/`hybrid` selects a unique template by role labels (plus explicit-SMILES disambiguation) and records its origin; explicit `reaction_template`, `template_files`, `model.template` or `explicit_overrides` takes precedence.
+- Optional `quantum.optimization_convergence` (`default`/`loose`/`tight`) and `quantum.optimization_hessian` (`default`/`initial` → `CalcFC`); simple protocols (e.g. HF/STO-3G + loose + initial) are for quick pipeline smoke tests only — real tasks must use the method specified by the user or verified from references.
+- Connection/capping priority: user specification > supplied references > web search > unique template default; record `resolution.connection_source` (`user_specified`/`references`/`web_search`/`template_default`) and `resolution.evidence` (`user`/`literature`/`web`). `references` requires non-empty references and literature evidence; `web_search` requires a web evidence entry with url or query.
+- `template_files`: optional list of custom template JSON paths relative to the task file; validate first with `oea template validate path/to/template.json`.
 - Omit `screening.algorithms` to use all four default algorithms; an explicit non-empty list runs only the selected ones.
+- Active-learning sizes: `screening.initial_samples` and `batch_size` may be omitted or `"auto"` (default auto). `resolve` stores provisional values from `budget.max_candidates`; `prepare` recomputes them from the actual ready candidate count N (N=10 → 10; otherwise `min(max(10, ceil(0.4N)), N-1)` capped by submission budget; batch `max(1, min(10, ceil(0.1N)))`) and writes `screening-report.json` and `report.md`; explicit numbers are kept.
 - Gaussian submission requires **both** `execution.mode=execute` in the task and `--execute` on the command line.
 - Budget: `max_candidates` target number of candidate molecules to build, `max_job_submissions` total submissions including retries, `max_concurrent_jobs` concurrency, `max_retries_per_molecule` per-molecule retries. `initial_samples` must be >= 10 and must not exceed the build count or submission budget; if the requested build count is below 10, explain that active learning cannot train.
 
@@ -99,7 +104,7 @@ Check the results:
 - `runs/demo/discovery-report.json` / `discovery-rejections.json`: counts, truncation flags and rejected structures; the `diversity` field records selected molecule count and covered scaffold count per side. When PubChem database results exceed the candidate cap, the engine first covers distinct Murcko scaffolds and then fills remaining slots by max-min Tanimoto distance on Morgan fingerprints (farthest-point sampling), instead of taking only the first PubChem records; user-supplied SMILES lists keep their given order.
 - `runs/demo/build-report.json` / `build-rejections.json`: candidate counts, groups and failure reasons.
 - `runs/demo/geometry-report.json`: conformer generation success/failure.
-- `runs/demo/initial-selection.json`: diverse initial set.
+- `runs/demo/initial-selection.json`: diverse initial set; `screening-report.json`: effective `initial_samples`/`batch_size`/`max_rounds` and auto/explicit policies.
 
 Offline check of examples, environments and documentation links:
 
@@ -138,7 +143,7 @@ To use a real paper:
 oea literature path/to/task.json --output runs/demo-literature
 ```
 
-3. Read the page `.txt` files and `method-evidence.json` under `runs/demo-literature/`. Each evidence entry has a field, candidate value, PDF page, nearby figure/table locator, excerpt and `requires_context_review` status; conflicts are listed in `potential_conflicts`, unreported fields as `not_reported`.
+3. Read the page `.txt` files and `method-evidence.json` under `runs/demo-literature/`. Each evidence entry has a field, candidate value, PDF page, nearby figure/table locator, excerpt and `requires_context_review` status; conflicts are listed in `potential_conflicts`; fields not detected in extracted text are `not_detected_in_extracted_text` with `absence_verified=false` (not proof the paper omitted them).
 
 4. After review, fill `resolution.mode` (`literature` or `hybrid`) and `resolution.explicit_overrides` in the task JSON, e.g.:
 
@@ -194,7 +199,7 @@ Templates in `configs/environments/`: `local-computer.json`, `ssh-pbs-server.jso
 
 ## 7. Running Calculations and Active Learning
 
-Change the task JSON `execution.mode` from `prepare_only` to `execute`, then run:
+Change the task JSON `execution.mode` from `prepare_only` to `execute`; you can reuse the same run directory after re-running `oea plan`/`oea run` (the manifest records `authorization_history`):
 
 ```bash
 oea run path/to/task.json --output runs/demo --environment my-local-env.json --execute
@@ -219,6 +224,8 @@ Active-learning rules:
 - Without historical labels, a common initial set is selected by farthest-point sampling on full-molecule fingerprints; training requires at least 10 accepted labels and 2 scaffold groups.
 - Branches select independently; each branch trains on common baseline labels + its own accepted selections, while protocol-compatible DFT results are shared and deduplicated.
 - Budget counts deduplicated submission attempts including retries. Unknown submission outcome (`submission_unknown`) requires scheduler reconciliation first. Terminal failures do not block later rounds and appear in reports.
+- `screening.failure_policy=global_shared_infeasible`: branches share deduplicated DFT attempts and the global terminal-failure set; `round-comparison.json` and `report.md` report branch logical queries/failures/shared labels plus global unique/retried/failed cost.
+- If terminal failures leave the common initial set below `initial_samples`, `advance` deterministically replenishes it from unselected ready candidates (`baseline_history`).
 - For optimization step limit (`opt_step_limit`) with retries remaining, `restart` continues from the last verified geometry; repeating an old geometry is rejected.
 
 See [active-learning.md](../skills/organic-electrode-design/references/active-learning.md).
@@ -240,7 +247,7 @@ run/
   environment.json
 ```
 
-`report.md` contains the accepted DFT gap ranking and rejected attempts; `round-comparison.json` summarizes per-algorithm per-round selections/accepted counts/prediction error/lowest gap; `labels.csv` contains accepted labels only. Predicted and measured results are always stored separately.
+`report.md` contains the accepted DFT gap ranking, failure-policy/cost summary, branch cost table and rejected attempts; `round-comparison.json` is an object (`failure_policy`, `rounds`, `global_cost`, `branch_cost`); `labels.csv` contains accepted labels only. Predicted and measured results are always stored separately.
 
 ## 9. Using as an Agent / Skill
 
@@ -256,9 +263,11 @@ If the count is not given, the agent asks "how many candidate molecules do you w
 
 - A finite-model orbital gap is not a polymer band gap, conductivity or electrode performance; products are virtual enumerated structures (`virtual_unverified`), not proven synthesis.
 - Without frequency calculations `minimum_verified=false`; do not claim a verified imaginary-frequency-free minimum.
-- Only one validated template `ab-nh-ch-capped-v1` exists; new linkages/end groups need independent definition and validation.
+- Built-in templates include legacy `ab-nh-ch-capped-v1` and four open-end templates; the legacy C–H cap erases the second diamine connection position (o/m/p phenylenediamines give one product). Any new template or capping strategy needs independent validation.
 - Real Gaussian 16/09 end-to-end calculations are not part of automated tests; `oea doctor` only checks configuration and command availability and does not replace a small trial calculation.
-- PubChem name/class searches require network; reaching a cap sets `truncated=true`; network failures are recorded as failures, not empty successful searches.
+- PubChem name/class searches require network; reaching a cap sets `truncated=true`; network failures are recorded as failures, not empty successful searches; discovery is a bounded snapshot, not full coverage of all qualifying monomers.
+- Literature regex extraction needs page-level review; not detected is not proof of absence.
+- Simulated executors/tests validate workflow only, not real Gaussian/SSH/scheduler end-to-end execution.
 - Literature extraction relies on text regex; scanned PDFs or structure figures need OCR/visual review.
 
-More docs: [Architecture](architecture.md), [Portability](portability.md), [Validation and tests](validation.md), [Readiness report](../reports/READINESS.md).
+More docs: [Documentation index](README.md), [Project file map](file-map.md), [Architecture](architecture.md), [Portability](portability.md), [Validation and tests](validation.md), [Declarative reaction templates](../skills/organic-electrode-design/references/reaction-templates.md), [Readiness report](../reports/READINESS.md).

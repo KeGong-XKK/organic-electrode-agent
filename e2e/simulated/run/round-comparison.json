@@ -1,0 +1,107 @@
+{
+  "rounds": [
+    {
+      "algorithm": "ridge",
+      "round": 1,
+      "selected": 2,
+      "accepted": 2,
+      "selected_ids": [
+        "M-e9f6ce18402dde6d3f65",
+        "M-c8713221ed48f10cfcba"
+      ],
+      "predicted_gap_ev": [
+        1.585321,
+        1.594547
+      ],
+      "mae_ev": 0.14182768153552205,
+      "lowest_gap_ev": 1.4156647502593773
+    },
+    {
+      "algorithm": "tanimoto_krr",
+      "round": 1,
+      "selected": 2,
+      "accepted": 2,
+      "selected_ids": [
+        "M-e9f6ce18402dde6d3f65",
+        "M-c8713221ed48f10cfcba"
+      ],
+      "predicted_gap_ev": [
+        1.687065,
+        1.694953
+      ],
+      "mae_ev": 0.14115847425525474,
+      "lowest_gap_ev": 1.4156647502593773
+    },
+    {
+      "algorithm": "random_forest",
+      "round": 1,
+      "selected": 2,
+      "accepted": 2,
+      "selected_ids": [
+        "M-e9f6ce18402dde6d3f65",
+        "M-c8713221ed48f10cfcba"
+      ],
+      "predicted_gap_ev": [
+        1.651671,
+        1.689288
+      ],
+      "mae_ev": 0.1560231865962376,
+      "lowest_gap_ev": 1.4156647502593773
+    },
+    {
+      "algorithm": "extra_trees",
+      "round": 1,
+      "selected": 2,
+      "accepted": 2,
+      "selected_ids": [
+        "M-c8713221ed48f10cfcba",
+        "M-e9f6ce18402dde6d3f65"
+      ],
+      "predicted_gap_ev": [
+        1.681041,
+        1.687407
+      ],
+      "mae_ev": 0.13403185762151903,
+      "lowest_gap_ev": 1.4156647502593773
+    }
+  ],
+  "failure_policy": "global_shared_infeasible",
+  "global_cost": {
+    "unique_molecules_attempted": 12,
+    "unique_attempts": 12,
+    "accepted_unique": 12,
+    "failed_unique": 0,
+    "failed_attempts": 0,
+    "retried_molecules": 0
+  },
+  "branch_cost": [
+    {
+      "algorithm": "ridge",
+      "logical_queries": 12,
+      "accepted_owned": 12,
+      "failed_owned": 0,
+      "shared_labels_used": 2
+    },
+    {
+      "algorithm": "tanimoto_krr",
+      "logical_queries": 12,
+      "accepted_owned": 12,
+      "failed_owned": 0,
+      "shared_labels_used": 2
+    },
+    {
+      "algorithm": "random_forest",
+      "logical_queries": 12,
+      "accepted_owned": 12,
+      "failed_owned": 0,
+      "shared_labels_used": 2
+    },
+    {
+      "algorithm": "extra_trees",
+      "logical_queries": 12,
+      "accepted_owned": 12,
+      "failed_owned": 0,
+      "shared_labels_used": 2
+    }
+  ]
+}

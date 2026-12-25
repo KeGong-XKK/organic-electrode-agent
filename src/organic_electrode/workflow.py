@@ -1,58 +1,113 @@
 """Durable, resumable pipeline. Public commands serialize via the coordinator lock."""
 import copy
 import json
+import platform
 import sqlite3
+import sys
+import uuid
+from contextlib import closing
 from itertools import product
 from pathlib import Path
 
 from rdkit import Chem, rdBase
 
 from . import __version__
+from . import templates as _templates
 from .chemistry import construct, geometry, scaffold, canonical
-from .common import digest, need, now, read_json, save_json, save_csv, write_text, WorkflowError
+from .common import (WorkflowError, adaptive_batch_size, adaptive_initial_size, digest, need, now,
+                     read_json, save_csv, save_json, write_text)
 from .config import resolve, route, load_environment
 from .discovery import PubChem, discover_component
 from .execution import Executor
 from .gaussian_parser import parse, same_geometry
-from .learning import diverse_initial, train_predict
+from .learning import diverse_extend, diverse_initial, train_predict
 
 
 def state_load(run):
-    with sqlite3.connect(Path(run) / "state.sqlite") as db:
-        db.execute("CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL)")
-        row = db.execute("SELECT value FROM state WHERE id=1").fetchone()
+    with closing(sqlite3.connect(Path(run) / "state.sqlite")) as db:
+        with db:
+            db.execute("CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL)")
+            row = db.execute("SELECT value FROM state WHERE id=1").fetchone()
     return json.loads(row[0]) if row else {"baseline": [], "labels": {}, "branches": {}, "attempts": [], "stage": "planned"}
 
 
 def state_save(run, state):
-    with sqlite3.connect(Path(run) / "state.sqlite") as db:
-        db.execute("INSERT INTO state(id,value) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value",
-                   (json.dumps(state, allow_nan=False),))
+    with closing(sqlite3.connect(Path(run) / "state.sqlite")) as db:
+        with db:
+            db.execute("CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL)")
+            db.execute("INSERT INTO state(id,value) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value",
+                       (json.dumps(state, allow_nan=False),))
+
+
+def scientific_task(task):
+    """Task view that excludes execution authorization (not scientific configuration)."""
+    return {key: value for key, value in task.items() if key != "execution"}
+
+
+def task_digest(task):
+    return digest(scientific_task(task))
 
 
 def load_task(run):
     task = read_json(Path(run) / "resolved-task.json")
     manifest = read_json(Path(run) / "manifest.json")
-    need(digest(task) == manifest["task_digest"], "Resolved task changed; create a new run")
+    expected = task_digest(task) if manifest.get("digest_version", 1) >= 2 else digest(task)
+    need(expected == manifest["task_digest"], "Resolved task changed; create a new run")
     return task
+
+
+def task_template(task):
+    entry = task.get("resolved_template")
+    if isinstance(entry, dict) and isinstance(entry.get("definition"), dict):
+        return entry["definition"]
+    return _templates.default_template()
 
 
 def plan(task_path, run):
     run = Path(run)
     original = read_json(task_path)
-    task, origins = resolve(original)
+    task, origins = resolve(original, base_dir=Path(task_path).resolve().parent)
     if (run / "manifest.json").exists():
-        need(read_json(run / "manifest.json")["task_digest"] == digest(task), "Run exists with different task; choose a new directory")
+        manifest = read_json(run / "manifest.json")
+        same = (manifest["task_digest"] == task_digest(task) if manifest.get("digest_version", 1) >= 2
+                else manifest["task_digest"] == digest(task))
+        need(same, "Run exists with different task; choose a new directory")
+        previous = read_json(run / "resolved-task.json")
+        if manifest.get("digest_version", 1) >= 2 and previous.get("execution") != task.get("execution"):
+            save_json(run / "request.json", original)
+            save_json(run / "resolved-task.json", task)
+            manifest.setdefault("authorization_history", []).append(
+                {"at": now(), "from": previous.get("execution", {}).get("mode"),
+                 "to": task.get("execution", {}).get("mode")})
+            save_json(run / "manifest.json", manifest)
+            return {"status": "execution_updated", "run": str(run)}
         return {"status": "already_planned", "run": str(run)}
     run.mkdir(parents=True, exist_ok=True)
     save_json(run / "request.json", original)
     save_json(run / "resolved-task.json", task)
-    save_json(run / "resolution-report.json", {"field_defaults": origins, "explicit_overrides": original.get("resolution", {}).get("explicit_overrides", {}),
-                                               "literature_review": "agent_required" if original.get("references") else "not_supplied"})
-    save_json(run / "manifest.json", {"engine_version": __version__, "rdkit_version": rdBase.rdkitVersion,
-                                     "task_digest": digest(task), "created": now(), "run_id": "R-" + digest(task)[:16]})
+    template_entry = task.get("resolved_template", {})
+    template = template_entry.get("definition", {})
+    save_json(run / "resolution-report.json", {
+        "field_defaults": origins, "explicit_overrides": original.get("resolution", {}).get("explicit_overrides", {}),
+        "literature_review": "agent_required" if original.get("references") else "not_supplied",
+        "connection_source": task.get("resolution", {}).get("connection_source"),
+        "connection_priority": ["user_specified", "references", "web_search", "template_default"],
+        "evidence": task.get("resolution", {}).get("evidence", []),
+        "template": {"template_id": template.get("template_id"), "model_id": template.get("model_id"),
+                     "source": template_entry.get("source"), "digest": template_entry.get("digest")},
+    })
+    save_json(run / "manifest.json", {
+        "engine_version": __version__, "rdkit_version": rdBase.rdkitVersion,
+        "python_version": sys.version.split()[0], "platform": platform.platform(),
+        "digest_version": 2, "task_digest": task_digest(task), "created": now(),
+        "run_id": "R-" + uuid.uuid4().hex[:16],
+        "template_id": template.get("template_id"), "template_digest": template_entry.get("digest"),
+        "template_source": template_entry.get("source"),
+        "connection_source": task.get("resolution", {}).get("connection_source"),
+    })
     state_save(run, state_load(run))
-    return {"status": "planned", "algorithms": task["screening"]["algorithms"], "run": str(run)}
+    return {"status": "planned", "algorithms": task["screening"]["algorithms"],
+            "template_id": template.get("template_id"), "run": str(run)}
 
 
 def discover(run):
@@ -60,13 +115,20 @@ def discover(run):
     task = load_task(run)
     if (run / "monomers.json").exists():
         return read_json(run / "monomers.json")
-    client = PubChem(run / "sources", task["discovery"])
-    result, rejected, truncated = {}, [], {}
+    template = task_template(task)
+    class_queries = {}
     for side in ("a", "b"):
-        records, bad, limited = discover_component(task["components"][side], client)
+        class_queries.update(template["roles"][side].get("class_queries", {}))
+    client = PubChem(run / "sources", task["discovery"], class_queries=class_queries)
+    result, rejected, truncated, funnel = {}, [], {}, {}
+    for side in ("a", "b"):
+        stats = {}
+        records, bad, limited = discover_component(task["components"][side], client,
+                                                   template=template, stats=stats)
         result[side] = records
         rejected.extend(bad)
         truncated[side] = limited
+        funnel[side] = stats
     save_json(run / "discovery-rejections.json", rejected)
     diversity = {}
     for side, rows in result.items():
@@ -78,8 +140,12 @@ def discover(run):
             "selection": "user_supplied_order" if all(entry.get("mode") == "smiles" for entry in entries)
             else "diverse_scaffold_and_fingerprint",
         }
-    save_json(run / "discovery-report.json", {"truncated": truncated, "counts": {k: len(v) for k, v in result.items()},
-                                              "diversity": diversity})
+    save_json(run / "discovery-report.json", {
+        "template_id": template["template_id"],
+        "truncated": truncated, "counts": {k: len(v) for k, v in result.items()},
+        "diversity": diversity, "funnel": funnel,
+        "coverage_note": "Bounded PubChem candidate snapshot (MaxRecords/max_requests); not exhaustive coverage of PubChem.",
+    })
     need(all(result.values()), "No valid monomers on one or both sides; inspect discovery report")
     save_json(run / "monomers.json", result)
     return result
@@ -90,15 +156,18 @@ def build(run):
     task = load_task(run)
     if (run / "candidates.json").exists():
         return candidates(run)
+    template = task_template(task)
     monomers = read_json(run / "monomers.json")
     rows, rejected = {}, []
     limited = False
+    merged_duplicates = 0
     pairs = list(product(monomers["a"], monomers["b"]))
     # Stable hashed ordering avoids bias toward the first supplied name when a cap truncates a large pool.
     pairs.sort(key=lambda pair: digest([pair[0]["id"], pair[1]["id"]]))
     for a, b in pairs:
         try:
-            products, truncated = construct(a["smiles"], b["smiles"], task["model"]["max_products_per_pair"])
+            products, truncated = construct(a["smiles"], b["smiles"],
+                                            max_products=task["model"]["max_products_per_pair"], template=template)
             limited |= truncated
         except ValueError as error:
             rejected.append({"a": a["id"], "b": b["id"], "reason": str(error)})
@@ -108,6 +177,7 @@ def build(run):
                       "attachment_maps": row["attachment_maps"]}
             if row["id"] in rows:
                 rows[row["id"]]["parents"].append(parent)
+                merged_duplicates += 1
             elif len(rows) < task["budget"]["max_candidates"]:
                 row["parents"] = [parent]
                 rows[row["id"]] = row
@@ -129,8 +199,14 @@ def build(run):
         row["cv_group"] = "G-" + digest(sorted(group))[:16]
         row["cv_scope"] = "held_out_" + axis + "_scaffolds_other_component_may_be_shared"
     save_json(run / "build-rejections.json", rejected)
-    save_json(run / "build-report.json", {"candidate_count": len(values), "pairs_considered": len(pairs), "truncated": limited,
-                                         "cv_axis": axis, "groups": len({r['cv_group'] for r in values})})
+    save_json(run / "build-report.json", {
+        "template_id": template["template_id"], "model_id": template["model_id"],
+        "candidate_count": len(values), "pairs_considered": len(pairs), "truncated": limited,
+        "cv_axis": axis, "groups": len({r['cv_group'] for r in values}),
+        "funnel": {"pairs_considered": len(pairs), "pair_failures": len(rejected),
+                   "unique_products": len(rows) + merged_duplicates, "selected": len(values),
+                   "merged_duplicate_products": merged_duplicates, "truncated": limited},
+    })
     save_json(run / "candidates.json", values)
     state = state_load(run)
     state["candidates_digest"] = digest(values)
@@ -143,6 +219,10 @@ def candidates(run):
     values = read_json(Path(run) / "candidates.json")
     need(digest(values) == state_load(run).get("candidates_digest"), "Candidate file changed; new run required")
     return values
+
+
+def effective_screening(task, state):
+    return {**task["screening"], **state.get("screening_effective", {})}
 
 
 def gjf(identifier, molecule, quantum, resources):
@@ -175,14 +255,28 @@ def prepare(run):
             geometry_rows[identifier] = {"status": "rejected", "reason": str(error)}
         state_save(run, state)
     ready = [row for row in values if geometry_rows[row["id"]]["status"] == "ready"]
+    screening = task["screening"]
+    initial_policy = screening.get("initial_samples_policy", "explicit")
+    batch_policy = screening.get("batch_size_policy", "explicit")
+    initial_samples = (adaptive_initial_size(len(ready), task["budget"]["max_job_submissions"])
+                       if initial_policy == "auto_from_candidate_count" else screening["initial_samples"])
+    batch_size = (adaptive_batch_size(len(ready))
+                  if batch_policy == "auto_from_candidate_count" else screening["batch_size"])
+    effective = {"initial_samples": initial_samples, "batch_size": batch_size,
+                 "max_rounds": screening["max_rounds"], "ready_candidates": len(ready),
+                 "initial_samples_policy": initial_policy, "batch_size_policy": batch_policy}
+    state["screening_effective"] = effective
+    save_json(run / "screening-report.json", effective)
     if not state["baseline"]:
-        state["baseline"] = diverse_initial(ready, task["screening"]["initial_samples"])
+        state["baseline"] = diverse_initial(ready, initial_samples)
+        state.setdefault("baseline_history", []).append({"round": 0, "added": list(state["baseline"]), "reason": "initial"})
         state["branches"] = {name: {"rounds": [], "finished": False} for name in task["screening"]["algorithms"]}
         state["stage"] = "waiting_initial_dft"
     state_save(run, state)
     save_json(run / "geometry-report.json", geometry_rows)
     save_json(run / "initial-selection.json", state["baseline"])
-    return {"status": state["stage"], "ready": len(ready), "initial": state["baseline"]}
+    return {"status": state["stage"], "ready": len(ready), "initial": state["baseline"],
+            "screening_effective": effective}
 
 
 def failed_ids(state, max_retries):
@@ -299,6 +393,34 @@ def collect(run, executor_factory=Executor):
             "rejected": [{"id": a["id"], "reason": a.get("reason")} for a in state["attempts"] if a["state"] == "rejected"]}
 
 
+def replenish_baseline(run, state, task):
+    """Restore initial-set size after terminal failures using deterministic farthest-first sampling."""
+    failed = failed_ids(state, task["budget"]["max_retries_per_molecule"])
+    baseline = state["baseline"]
+    effective = [identifier for identifier in baseline if identifier not in failed]
+    needed = effective_screening(task, state)["initial_samples"] - len(effective)
+    if needed <= 0:
+        return []
+    rows = candidates(run)
+    ready = [row for row in rows if state["geometries"][row["id"]]["status"] == "ready"]
+    selected_ids = set(baseline)
+    for branch in state["branches"].values():
+        for batch in branch["rounds"]:
+            selected_ids.update(row["id"] for row in batch["batch"])
+    available = [row for row in ready if row["id"] not in selected_ids
+                 and row["id"] not in state["labels"] and row["id"] not in failed]
+    remaining_jobs = task["budget"]["max_job_submissions"] - len(state["attempts"])
+    capacity = min(needed, len(available), max(0, remaining_jobs), max(0, task["budget"]["max_candidates"] - len(baseline)))
+    if capacity <= 0:
+        return []
+    seed_rows = [row for row in ready if row["id"] in set(baseline)]
+    added = diverse_extend(available, capacity, seed_rows=seed_rows)
+    state["baseline"].extend(added)
+    history = state.setdefault("baseline_history", [])
+    history.append({"round": len(history), "added": added, "reason": "replenish_after_terminal_failure"})
+    return added
+
+
 def advance(run):
     run = Path(run)
     task = load_task(run)
@@ -307,7 +429,12 @@ def advance(run):
     pending = pending_ids(state, task)
     if pending:
         return {"status": "waiting_for_dft", "pending": pending}
+    added = replenish_baseline(run, state, task)
+    if added:
+        state_save(run, state)
+        return {"status": "waiting_for_dft", "pending": pending_ids(state, task), "replenished": added}
     failed = failed_ids(state, task["budget"]["max_retries_per_molecule"])
+    screening = effective_screening(task, state)
     rows = [r for r in candidates(run)
             if state["geometries"][r["id"]]["status"] == "ready" and r["id"] not in failed]
     for name, branch in state["branches"].items():
@@ -316,7 +443,7 @@ def advance(run):
         owned = set(state["baseline"]) | {r["id"] for batch in branch["rounds"] for r in batch["batch"]}
         labels = {i: state["labels"][i] for i in owned if i in state["labels"]}
         predictions, metrics = train_predict(rows, labels, name)
-        final = len(branch["rounds"]) >= task["screening"]["max_rounds"] or not predictions
+        final = len(branch["rounds"]) >= screening["max_rounds"] or not predictions
         index = len(branch["rounds"]) + 1
         folder = run / "branches" / name / ("final" if final else f"round_{index:03}")
         save_json(folder / "metrics.json", metrics)
@@ -325,7 +452,7 @@ def advance(run):
         if final:
             branch["finished"] = True
         else:
-            batch = predictions[:task["screening"]["batch_size"]]
+            batch = predictions[:screening["batch_size"]]
             branch["rounds"].append({"index": index, "batch": batch, "training_ids": sorted(labels)})
             save_json(folder / "batch.json", batch)
     state["stage"] = "complete" if all(b["finished"] for b in state["branches"].values()) else "waiting_round_dft"
@@ -413,6 +540,41 @@ def reconcile(run, identifier, scheduler_id):
     return {"reconciled": identifier, "scheduler_id": scheduler_id}
 
 
+def cost_summary(task, state):
+    """Shared-cost accounting under the declared failure policy."""
+    policy = task["screening"].get("failure_policy", "global_shared_infeasible")
+    attempts = state["attempts"]
+    by_id = {}
+    for attempt in attempts:
+        by_id.setdefault(attempt["id"], []).append(attempt)
+    failed = failed_ids(state, task["budget"]["max_retries_per_molecule"])
+    accepted_ids = set(state["labels"])
+    global_cost = {
+        "unique_molecules_attempted": len(by_id),
+        "unique_attempts": len(attempts),
+        "accepted_unique": len(accepted_ids),
+        "failed_unique": len(failed),
+        "failed_attempts": sum(1 for attempt in attempts if attempt["state"] == "rejected"),
+        "retried_molecules": sum(1 for rows in by_id.values() if len(rows) > 1),
+    }
+    baseline = set(state["baseline"])
+    owned_sets = {}
+    for name, branch in state["branches"].items():
+        owned_sets[name] = set(baseline) | {row["id"] for batch in branch["rounds"] for row in batch["batch"]}
+    branch_cost = []
+    for name, owned in owned_sets.items():
+        others = set().union(*(value for other, value in owned_sets.items() if other != name)) if len(owned_sets) > 1 else set()
+        shared = ((owned - baseline) & (others - baseline) & accepted_ids)
+        branch_cost.append({
+            "algorithm": name,
+            "logical_queries": len(owned),
+            "accepted_owned": len(owned & accepted_ids),
+            "failed_owned": len(owned & failed),
+            "shared_labels_used": len(shared),
+        })
+    return {"failure_policy": policy, "global_cost": global_cost, "branch_cost": branch_cost}
+
+
 def report(run):
     run = Path(run)
     task = load_task(run)
@@ -424,18 +586,50 @@ def report(run):
         for batch in branch["rounds"]:
             observed = [r for r in batch["batch"] if r["id"] in state["labels"]]
             summaries.append({"algorithm": name, "round": batch["index"], "selected": len(batch["batch"]), "accepted": len(observed),
+                              "selected_ids": [r["id"] for r in batch["batch"]],
+                              "predicted_gap_ev": [round(r["predicted_gap_ev"], 6) for r in batch["batch"]],
                               "mae_ev": sum(abs(r["predicted_gap_ev"] - state["labels"][r["id"]]["gap_ev"]) for r in observed) / len(observed) if observed else None,
                               "lowest_gap_ev": min((state["labels"][r["id"]]["gap_ev"] for r in observed), default=None)})
-    save_json(run / "round-comparison.json", summaries)
+    cost = cost_summary(task, state)
+    save_json(run / "round-comparison.json", {"rounds": summaries, **cost})
     rejected = [attempt for attempt in state["attempts"] if attempt["state"] == "rejected"]
     lines = ["# Organic electrode screening", "", f"Stage: {state['stage']}",
              f"Accepted DFT labels: {len(rows)}", f"Submission attempts: {len(state['attempts'])}",
              f"Rejected attempts: {len(rejected)}",
-             f"Algorithms: {', '.join(task['screening']['algorithms'])}", "",
+             f"Algorithms: {', '.join(task['screening']['algorithms'])}",
+             f"Active learning sizes: initial_samples={effective_screening(task, state)['initial_samples']}, "
+             f"batch_size={effective_screening(task, state)['batch_size']}, "
+             f"max_rounds={effective_screening(task, state)['max_rounds']} "
+             f"(initial policy={effective_screening(task, state).get('initial_samples_policy', 'explicit')}, "
+             f"batch policy={effective_screening(task, state).get('batch_size_policy', 'explicit')})",
+             f"Failure policy: {cost['failure_policy']}",
+             f"Global cost: unique molecules attempted={cost['global_cost']['unique_molecules_attempted']}, "
+             f"unique attempts={cost['global_cost']['unique_attempts']}, "
+             f"accepted={cost['global_cost']['accepted_unique']}, "
+             f"failed={cost['global_cost']['failed_unique']}, "
+             f"retried molecules={cost['global_cost']['retried_molecules']}", "",
+             "Shared feasible-domain condition: branches keep branch-local predictions and accepted-label training sets, "
+             "but share deduplicated DFT attempts and the global terminal-failure (infeasible) set.",
              "Finite AB models with NH/CH caps. Orbital gap is not a polymer band gap or measured electrode performance.",
              "Frequency minima have not been verified. Predictions and measured labels are stored separately.", "",
              "| ID | DFT gap (eV) |", "| --- | --- |"]
     lines += [f"| {r['id']} | {r['gap_ev']:.6f} |" for r in rows]
+    if cost["branch_cost"]:
+        lines += ["", "## Branch cost accounting", "", "| Algorithm | Logical queries | Accepted owned | Failed owned | Shared successful labels |",
+                  "| --- | --- | --- | --- | --- |"]
+        lines += [f"| {row['algorithm']} | {row['logical_queries']} | {row['accepted_owned']} | {row['failed_owned']} | {row['shared_labels_used']} |"
+                  for row in cost["branch_cost"]]
+    if summaries:
+        lines += ["", "## Active learning rounds", "",
+                  "| Algorithm | Round | Selected IDs (predicted gap eV) | Accepted | MAE (eV) | Lowest accepted gap (eV) |",
+                  "| --- | --- | --- | --- | --- | --- |"]
+        for row in summaries:
+            selected = ", ".join(f"{identifier} ({predicted:.4f})"
+                                 for identifier, predicted in zip(row["selected_ids"], row["predicted_gap_ev"]))
+            mae = "" if row["mae_ev"] is None else f"{row['mae_ev']:.4f}"
+            lowest = "" if row["lowest_gap_ev"] is None else f"{row['lowest_gap_ev']:.4f}"
+            lines.append(f"| {row['algorithm']} | {row['round']} | {selected} | {row['accepted']} | {mae} | {lowest} |")
+        lines += ["", "Final per-branch retraining artifacts: `branches/<algorithm>/final/{metrics,predictions,training-labels}.json`."]
     if rejected:
         lines += ["", "## Rejected attempts", "", "| ID | Attempt | Reason |", "| --- | --- | --- |"]
         lines += [f"| {a['id']} | {a['attempt']} | {a.get('reason', 'unknown')} |" for a in rejected]

@@ -1,0 +1,38 @@
+{
+  "field_defaults": {
+    "model.template": "auto_inferred_unique_supported_template",
+    "model.stereochemistry": "template_default",
+    "model.max_products_per_pair": "template_default",
+    "model.num_conformers": "template_default",
+    "model.seed": "template_default",
+    "quantum.method": "template_default",
+    "quantum.basis": "template_default",
+    "quantum.dispersion": "template_default",
+    "quantum.solvation": "template_default",
+    "quantum.charge": "template_default",
+    "quantum.multiplicity": "template_default",
+    "quantum.optimization_max_cycles": "template_default",
+    "quantum.frequency": "template_default"
+  },
+  "explicit_overrides": {},
+  "literature_review": "not_supplied",
+  "connection_source": "user_specified",
+  "connection_priority": [
+    "user_specified",
+    "references",
+    "web_search",
+    "template_default"
+  ],
+  "evidence": [
+    {
+      "kind": "user",
+      "note": "E2E test: user explicitly selected diacid-diamine-amide-v1 (amide linkage, open COOH/NH2 terminal groups)."
+    }
+  ],
+  "template": {
+    "template_id": "diacid-diamine-amide-v1",
+    "model_id": "ab-amide-open-v1",
+    "source": "builtin:diacid-diamine-amide-v1.json",
+    "digest": "6cc3528b1c275e9ae12502ea1cb2c609710e8861c01d05ee5e4b8cd42d5e97d6"
+  }
+}

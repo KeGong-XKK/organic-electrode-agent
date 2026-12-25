@@ -1,52 +1,66 @@
 {
-  "scope": "automated and small-scale smoke checks; see reports/READINESS.md",
-  "date": "2026-12-24",
+  "scope": "automated checks on this working tree; see reports/READINESS.md",
+  "date": "2026-12-25",
   "checks": [
     {
       "name": "pytest_suite",
       "status": "passed",
-      "detail": "53 passed"
+      "detail": "82 passed with default Windows temporary directory (includes long-path, Windows Gaussian file_args, adaptive active-learning sizing, optional convergence/Hessian tests)"
     },
     {
       "name": "validate_design_examples",
       "status": "passed",
-      "detail": "10 example/environment files, 0 errors, local links checked"
+      "detail": "10 example/environment files, 0 errors, local Markdown links checked"
     },
     {
-      "name": "package_install_and_module_entry",
+      "name": "declarative_reaction_templates",
       "status": "passed",
-      "detail": "pip install into clean target; python -m organic_electrode capabilities"
+      "detail": "5 built-in templates (dianhydride-diamine imidization, diacid-diamine amide, dialdehyde-diamine imine, diisocyanate-diol urethane, diacid-diol ester); schema/ops/site/formula checks"
     },
     {
-      "name": "candidate_diversity_selection",
+      "name": "review_fixes",
       "status": "passed",
-      "detail": "Murcko scaffold coverage + Morgan max-min Tanimoto selection; tests/test_discovery.py and live PubChem 5/5 distinct scaffolds"
+      "detail": "B run_id/target collision; C failure_policy and cost report; D literature regex and not_detected semantics; E execution.mode transition; F long path, SQLite close, SSH retrieval semantics, initial-set replenishment; G incremental diversity and funnel stats"
+    },
+    {
+      "name": "preflight_and_adaptive_screening",
+      "status": "passed",
+      "detail": "SKILL.md mandatory preflight for monomer classes/pairing, connection source, candidate count, calculation method and environment; auto initial_samples/batch_size derived from actual ready candidate count in prepare (screening-report.json/report.md); explicit sizes preserved"
+    },
+    {
+      "name": "connection_source_priority",
+      "status": "passed",
+      "detail": "user_specified > references > web_search > template_default; validation/evidence checks"
+    },
+    {
+      "name": "simulated_end_to_end",
+      "status": "passed",
+      "detail": "repo folder e2e/simulated: 12 candidates, 12 simulated labels, 12 unique attempts, four-branch active learning complete; SIMULATED_GAUSSIAN only"
+    },
+    {
+      "name": "real_gaussian_09w_smoke_test",
+      "status": "passed",
+      "detail": "repo folder e2e/gaussian09w: F:/G09W/g09.exe (G09RevC.01, input_mode=file_args, %nprocshared=4); 11 candidates, 11 accepted labels, 12 attempts (1 opt_step_limit restarted), four-branch active learning complete, ~15 min; TEST-ONLY protocol HF/STO-3G + Loose + CalcFC"
+    },
+    {
+      "name": "real_gaussian_scientific_protocol",
+      "status": "not_run",
+      "detail": "production method/basis/dispersion/solvation must come from user specification or reviewed literature; test-only HF/STO-3G is not scientific evidence"
+    },
+    {
+      "name": "package_install_clean",
+      "status": "not_re_run",
+      "detail": "pyproject package-data updated for template_data/*.json; verify with clean pip install before release"
     },
     {
       "name": "pubchem_live_small_scale",
-      "status": "passed",
-      "detail": "name resolution and class queries (aromatic_primary_diamine, cyclic_dianhydride)"
-    },
-    {
-      "name": "simulated_four_branch_active_learning",
-      "status": "passed",
-      "detail": "tests/test_pipeline.py"
-    },
-    {
-      "name": "real_gaussian_end_to_end",
-      "status": "not_run",
-      "detail": "requires user's configured Gaussian installation"
-    },
-    {
-      "name": "git_remote",
-      "status": "passed",
-      "detail": "pushed to git@github.com:KeGong-XKK/organic-electrode-agent.git (branch main)",
-      "url": "https://github.com/KeGong-XKK/organic-electrode-agent"
+      "status": "not_re_run",
+      "detail": "network logic covered by simulated tests; live PubChem not re-queried in this round"
     },
     {
       "name": "github_actions_ci",
-      "status": "passed",
-      "detail": "4/4 jobs (ubuntu/windows x Python 3.10/3.12)"
+      "status": "not_re_run",
+      "detail": "workflow definition unchanged; no push in this round"
     }
   ]
 }

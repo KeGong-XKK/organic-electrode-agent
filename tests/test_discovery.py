@@ -127,3 +127,50 @@ def test_discover_component_preserves_user_smiles_order_when_over_cap():
     accepted, rejected, truncated = discover_component(component, StubPubChem({}))
     assert [row["smiles"] for row in accepted] == values[:2]
     assert truncated is True
+
+
+SUBSTITUENTS = ["C", "CC", "CCC", "CCCC", "CC(C)C", "C(C)(C)C", "F", "Cl", "Br", "I", "OC", "OCC",
+                "OCCC", "OC(C)C", "OCC(F)(F)F", "C#N", "C(=O)C", "C(=O)O", "C(=O)OC", "C(=O)N",
+                "C(=O)NC", "C(F)(F)F", "C(F)F", "C(Cl)Cl", "C(Br)(Br)Br", "N1CCOCC1", "C1CC1",
+                "C1CCC1", "C1CCCC1", "C1CCCCC1", "C=C", "CC=C", "C#C", "CC#C", "S(=O)(=O)C", "SC", "OCO"]
+
+
+def test_select_diverse_handles_large_input_without_dense_matrix():
+    import time
+    from rdkit import Chem
+    records = []
+    for first in SUBSTITUENTS:
+        for second in SUBSTITUENTS:
+            if first == second:
+                continue
+            smiles = f"Nc1c({first})c(N)c({second})cc1"
+            if Chem.MolFromSmiles(smiles) is not None:
+                records.append({"smiles": smiles, "source": source(len(records))})
+    assert len(records) > 1200
+    start = time.time()
+    selected = select_diverse(records, 20)
+    elapsed = time.time() - start
+    assert len(selected) == 20
+    assert len({row["smiles"] for row in selected}) == 20
+    assert elapsed < 20
+
+
+def test_discover_component_populates_funnel_stats():
+    pda = "Nc1ccc(N)cc1"
+    records = [
+        {"smiles": pda, "source": {"provider": "pubchem", "source_id": 1}},
+        {"smiles": "NCCN", "source": {"provider": "pubchem", "source_id": 2}},
+        {"smiles": pda, "source": {"provider": "pubchem", "source_id": 3}},
+        {"smiles": "NCC", "source": {"provider": "pubchem", "source_id": 4}},
+    ]
+    stats = {}
+    accepted, rejected, truncated = discover_component(
+        diamine_component(), StubPubChem({"aromatic_primary_diamine": (records, False)}), stats=stats)
+    assert stats["input_entries"] == 1
+    assert stats["raw_records"] == 4
+    assert stats["rejected"] == 2
+    assert stats["unique_valid"] == 1
+    assert stats["cap"] == 2
+    assert stats["selected"] == 1
+    assert stats["selection"] == "input_order_within_cap"
+    assert stats["request_limit"] == 100

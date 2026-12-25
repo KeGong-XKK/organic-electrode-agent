@@ -4,10 +4,10 @@
 
 GitHub 仓库：<https://github.com/KeGong-XKK/organic-electrode-agent>
 
-输入二酐（A）和二胺（B）两类单体，工具会自动完成：
+输入两类反应单体（内置模板：二酐+二胺、二酸+二胺、二醛+二胺、二异氰酸酯+二醇、二酸+二醇；其他单体类别可由 Agent 按声明式模板 JSON 编写并校验），连接/封端方式按 **用户指定 > 参考文献 > 联网搜索 > 唯一模板默认** 确定，工具会自动完成：
 
 1. 去 PubChem 联网搜索符合条件的候选分子（也可以直接给 SMILES 或名称）；当符合条件的分子多于要构建的数量时，会按不同骨架类型和结构指纹多样性挑选，尽量覆盖不同类型；
-2. 构建 A–B 有限分子模型、生成三维构象和 Gaussian 输入文件；
+2. 按声明式反应模板构建 A–B 有限分子模型、生成三维构象和 Gaussian 输入文件；
 3. 调用 Gaussian 计算 HOMO–LUMO gap，并用主动学习筛选低 gap 候选（默认 Ridge、Tanimoto-KRR、Random Forest、Extra Trees 四种算法）。
 
 > 说明：产物是虚拟计算模型；有限模型的轨道 gap 不能直接当作真实聚合物带隙或电极性能。真实 Gaussian 计算前，请先在自己电脑或服务器上做小样本试算。
@@ -34,7 +34,7 @@ python -m pip install -e .
 
 > 用 NTCDA 和芳香二胺设计低 HOMO–LUMO gap 的有机电极候选。先用 PubChem 搜索，构建 50 个候选分子；计算用我电脑上的 Gaussian（环境配置在 `my-local-env.json`），最多 50 次提交。
 
-**要构建多少个候选分子必须由你明确指定**。Agent会读取 `SKILL.md`，询问其他关键信息（例如用本机还是服务器、是否手动指定封端方式、有没有参考文献），然后生成任务文件并调用 `oea` 完成后续步骤。
+**要构建多少个候选分子必须由你明确指定**。Agent会读取 `SKILL.md`，并在执行任何命令前先确认：①两类单体是什么、哪种与哪种聚合、各自固定/清单/检索；②连接与封端方式是否由你指定，否则是否有参考文献，再否则联网检索并编写/选择声明式模板；③构建多少个候选分子（主动学习初始/批量规模未指定时按实际候选数自动调整）；④计算方法（泛函/基组/色散/溶剂/收敛）是否指定或来自文献；执行 Gaussian 前还要确认本机或服务器环境。然后生成任务文件并调用 `oea` 完成后续步骤。
 
 ## 方式二：自己运行命令
 
@@ -141,6 +141,8 @@ oea literature 你的任务.json --output runs/demo-literature
 
 3. 看 `runs/demo-literature/` 下的逐页 `.txt` 和 `method-evidence.json`（页码、图表号、摘录、候选方法/基组/溶剂、冲突项），把确认的设置写入任务 JSON 的 `resolution.explicit_overrides`，再正常运行前面的流程。
 
+如果用户没有指定连接/封端方式：提供了参考文献时 Agent 先运行 `oea literature`、阅读页码/摘录并据文献确定连接与封端（在 `resolution.connection_source` / `resolution.evidence` 记录依据）；没有参考文献时 Agent 联网检索相关计算建模惯例并记录来源证据；只有都无法确定时才回退到角色唯一匹配的内置模板并明确告知。
+
 仓库自带一个可直接试的文献示例（示例文本为合成的演示文本，不是真实论文）：
 
 ```bash
@@ -153,7 +155,9 @@ oea literature examples/literature-example.json --output runs/lit-demo
 
 | 命令 | 作用 |
 | --- | --- |
-| `oea capabilities` | 查看支持的算法、连接方式和调度器 |
+| `oea capabilities` | 查看支持的算法、内置模板、连接方式和调度器 |
+| `oea templates` | 列出内置反应模板 |
+| `oea template validate templates/custom.json` | 校验自定义声明式模板并运行验证示例 |
 | `oea run task.json --output runs/demo` | 准备阶段（不提交计算） |
 | `oea doctor --environment env.json` | 检查 Gaussian 环境配置 |
 | `oea run task.json --output runs/demo --environment env.json --execute` | 执行一轮计算 |
@@ -167,15 +171,22 @@ oea literature examples/literature-example.json --output runs/lit-demo
 ## 重要说明
 
 - 要构建的候选分子数由用户明确指定（`budget.max_candidates`），程序不会自行猜测；“构建分子数”和“Gaussian 提交次数预算”是两回事，后者由 `budget.max_job_submissions` 控制。
+- 主动学习初始规模与每轮批量可省略/写 `"auto"`：引擎在构建并生成几何后按实际可用候选数 N 自动调整（N=10 取 10，否则 `min(max(10, ceil(0.4N)), N-1)`，批量 `max(1, min(10, ceil(0.1N)))`），结果写入 `screening-report.json` 与 `report.md`；如果实际候选数 <10 会明确报错。
+- 正式任务的计算方法必须由用户指定或来自核实文献；测试用简化协议（如 HF/STO-3G + Loose + CalcFC）只用于流程验证，不能作为科学结论。
 - PubChem 数据库检索结果多于构建数量时，会按不同骨架类型（Murcko 骨架）+ Morgan 指纹多样性挑选，而不是简单取前几个；用户自己列出的 SMILES 清单保持原顺序。
-- 当前只支持一个已验证的封端模型 `ab-nh-ch-capped-v1`（二酐侧 N–H，二胺侧 C–H）；其他连接方式会明确拒绝。
+- 内置 5 个声明式模板：`dianhydride-diamine-imidization-v1`（旧 `ab-nh-ch-capped-v1`，二酐侧 N–H、二胺侧 C–H）、`diacid-diamine-amide-v1`、`dialdehyde-diamine-imine-v1`、`diisocyanate-diol-urethane-v1`、`diacid-diol-ester-v1`；新模板默认保留未反应端基。自定义模板通过任务 `template_files` 引用，由 `oea template validate` 校验，引擎只执行声明式 JSON，不执行生成代码。
+- 旧 N–H/C–H 封端会删除二胺第二个氨基并补 H，因此邻/间/对苯二胺得到同一产物；样本数按唯一计算结构统计（见 `build-report.json` 的 `merged_duplicate_products`）。
 - 默认四算法；用户指定算法列表时只运行指定算法。至少 10 个有效标签且至少 2 个骨架分组才会训练。
 - 仅支持中性闭壳层单重态和单段几何优化；未做频率计算时 `minimum_verified=false`。
-- 真实 Gaussian 16/09 端到端实算未在仓库自动化测试中验证；请先用小预算试算。
-- 文献正则提取只是线索，需要 Agent/人结合原文页码复核。
+- 真实 Gaussian 16/09 端到端实算未在仓库自动化测试中验证；请先用小预算试算。Windows Gaussian 09W/16W 本地执行需在环境配置中设置 `gaussian.input_mode: "file_args"`（`g09.exe input.gjf output.out`）与 `gaussian.executable_dir`（或由可执行文件绝对路径推导 `GAUSS_EXEDIR`）。
+- 文献正则提取只是线索，需要 Agent/人结合原文页码复核；未检出状态为 `not_detected_in_extracted_text`（`absence_verified=false`），不等于论文未报告。
+- 四分支主动学习在 `failure_policy=global_shared_infeasible` 下共享去重 DFT 尝试与全局终态失败集合；`round-comparison.json` / `report.md` 报告分支逻辑查询与全局实际成本。
+- PubChem 检索是有界的候选快照（`MaxRecords`/`max_requests`），报告 `funnel` 漏斗统计，不代表覆盖 PubChem 全部单体。
+- 初始集因终态失败不足时会自动补样；`execution.mode` 从 `prepare_only` 改为 `execute` 可在原运行目录重新 `plan`/`run`，其他配置变更需新目录。
 
 ## 完整文档
 
+- [文档导航](docs/README.md) / [项目文件地图](docs/file-map.md) / [端到端测试流程](e2e/README.md)
 - [详细使用指南（中文）](docs/usage.md) / [Detailed Usage Guide (English)](docs/usage.en.md)
 - [Agent Skill 说明](skills/organic-electrode-design/SKILL.md)
 - [规则解析与参考文献](skills/organic-electrode-design/references/resolution.md)
@@ -183,7 +194,8 @@ oea literature examples/literature-example.json --output runs/lit-demo
 - [任务配置字段说明](skills/organic-electrode-design/references/contracts.md)
 - [计算环境与连接方式](skills/organic-electrode-design/references/compute-environment.md)
 - [主动学习规则](skills/organic-electrode-design/references/active-learning.md)
-- [测试说明](docs/validation.md) / [可用性验收记录](reports/READINESS.md)
+- [声明式反应模板与连接/封端解析](skills/organic-electrode-design/references/reaction-templates.md)
+- [测试说明](docs/validation.md) / [可用性验收记录](reports/READINESS.md) / [审稿报告](docs/reviews/SCI_REVIEW.md)
 
 ## 许可证
 

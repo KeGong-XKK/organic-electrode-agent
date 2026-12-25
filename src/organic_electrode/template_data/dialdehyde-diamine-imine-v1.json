@@ -1,0 +1,91 @@
+{
+  "schema_version": "0.1",
+  "template_id": "dialdehyde-diamine-imine-v1",
+  "model_id": "ab-imine-open-v1",
+  "title": "Dialdehyde-diamine imine finite A-B model (terminal CHO/NH2 preserved)",
+  "roles": {
+    "a": {
+      "label": "dialdehyde",
+      "site_smarts": "[CX3H1](=[OX1])",
+      "site_atoms": {
+        "c": 0,
+        "o": 1
+      },
+      "required_sites": 2,
+      "constraints": {
+        "disjoint_sites": true,
+        "ring_atoms": [],
+        "ring_sizes": [],
+        "exclude_smarts": []
+      },
+      "class_queries": {}
+    },
+    "b": {
+      "label": "diamine",
+      "site_smarts": "[N;X3;H2;+0]-[#6]",
+      "site_atoms": {
+        "n": 0,
+        "c": 1
+      },
+      "required_sites": 2,
+      "constraints": {
+        "disjoint_sites": true,
+        "ring_atoms": [],
+        "ring_sizes": [],
+        "exclude_smarts": [
+          "[N]-[C,S,P](=[O,S,N])"
+        ]
+      },
+      "class_queries": {
+        "aromatic_primary_diamine": {
+          "kind": "smarts",
+          "query": "[NX3;H2]-c.[NX3;H2]-c"
+        }
+      }
+    }
+  },
+  "coupling": {
+    "operations": [
+      {
+        "op": "delete_atom",
+        "target": "a.o"
+      },
+      {
+        "op": "bond",
+        "between": [
+          "b.n",
+          "a.c"
+        ],
+        "order": 2
+      },
+      {
+        "op": "set_hydrogens",
+        "target": "b.n",
+        "count": 0
+      }
+    ],
+    "formula_delta": {
+      "H": -2,
+      "O": -1
+    }
+  },
+  "capping": {
+    "a": [],
+    "b": []
+  },
+  "formula_delta": {
+    "H": -2,
+    "O": -1
+  },
+  "trace": {
+    "imine_nitrogen_map": "b.coupled.n",
+    "imine_carbon_map": "a.coupled.c"
+  },
+  "validation_examples": [
+    {
+      "a": "O=Cc1ccc(C=O)cc1",
+      "b": "NCCN",
+      "expected_formula": "C10H12N2O"
+    }
+  ]
+}

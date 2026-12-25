@@ -1,12 +1,12 @@
 # 架构设计与模块状态
 
-状态：v0.3，核心引擎已实现并通过模拟器端到端测试；真实 Gaussian 环境需使用者配置后验证。模块位于 `src/organic_electrode/`。
+状态：v0.4，核心引擎与声明式反应模板已实现并通过模拟器端到端测试；真实 Gaussian 环境需使用者配置后验证。模块位于 `src/organic_electrode/`；内置模板位于 `src/organic_electrode/template_data/`。
 
 ## 1. 产品行为
 
 用户说“用 NTCDA 与芳香二胺设计低 gap 的有机电极候选”时，Agent 应完成：名称解析/结构检索、官能团筛选、位点枚举、有限模型构建、构象准备、Gaussian 输入生成、预算内提交、结果验收和报告。用户已配置的模型及计算协议可复用；名称歧义或连接规则缺失时只追问影响结构的关键问题。
 
-当前模型为 A–B：二酐未连接侧形成 N–H 酰亚胺端基，二胺未连接侧去除 NH2 并在相邻碳补 H。该模型固定为模板 `ab-nh-ch-capped-v1`，连接与封端原子映射分别追踪。
+构建器为通用声明式反应模板引擎：模板 JSON 声明两侧角色 `label`、位点 SMARTS/原子约束、偶联与封端原子操作以及元素计量变化；内置 5 个模板（旧二酐–二胺 `ab-nh-ch-capped-v1`，以及保留末端基团的二酸–二胺酰胺、二醛–二胺亚胺、二异氰酸酯–二醇聚氨酯、二酸–二醇聚酯）。用户/Agent 可通过 `template_files` 提供自定义模板（`oea template validate` 校验，不执行代码）。连接与封端来源优先级：用户指定 > 参考文献 > 联网搜索 > 唯一模板默认，记录在 `resolution.connection_source/evidence`。旧 A–B 模型二酐未连接侧为 N–H 酰亚胺端基，二胺未连接侧去除 NH2 并在相邻碳补 H。
 
 规则解析支持 manual、auto、literature、hybrid。`auto`/`hybrid` 在当前唯一受支持模板内自动选择反应/封端模板并记录来源；用户显式覆盖优先。用户提供正文和 SI 后，`oea literature` 抽取页级文本与候选证据，由 Agent 复核后填入 `explicit_overrides`。详见 [解析规范](../skills/organic-electrode-design/references/resolution.md) 和 [可迁移性规范](portability.md)。
 
@@ -36,12 +36,13 @@ Agent 负责理解、路由和解释；结构编辑、预算、提交去重和�
 | --- | --- | --- |
 | `config.py` | 用户意图 + 环境配置 → 固化任务 | 版本/未知字段校验、规则解析与显式覆盖、模板 auto 推断、默认值展开与来源记录、算法/预算校验、Gaussian route 生成、环境校验 |
 | `literature.py` | 正文 + SI → 方法证据 | PDF/TXT/MD 页级文本、正则候选字段、页码/摘录、冲突提示；不自动解析协议 |
-| `discovery.py` | 名称/结构/类别/CID → 来源记录 | PubChem PUG REST（SMARTS 类别预筛）、请求预算、重试退避、缓存、原始响应与请求索引、404 与网络失败区分、来源去重 |
-| `chemistry.py` | 标准化单体 → 产物图与映射 | 酸酐/伯胺位点识别、A–B 成环与 N–H/C–H 封端、位点组合枚举、元素守恒、原子映射、去重、ETKDGv3+MMFF94s 构象 |
+| `discovery.py` | 名称/结构/类别/CID → 来源记录 | PubChem PUG REST（SMARTS 类别预筛，含模板自定义类别查询）、请求预算、重试退避、缓存、原始响应与请求索引、404 与网络失败区分、来源去重、O(N) 内存增量多样性选样与漏斗统计 |
+| `templates.py` | 模板 JSON + 标准化单体 → 产物图与映射 | 模板 schema 校验、角色位点识别、偶联/封端原子操作、原子映射、元素守恒、去重、自动模板匹配、示例验证 |
+| `chemistry.py` | 兼容接口 + 构象 | 将旧 `sites/construct/validate_monomer` 委托 `templates.py`（默认内置模板），保留 ETKDGv3+MMFF94s 构象与 scaffold |
 | `gaussian_parser.py` | Gaussian 日志 → 验收标签/续算坐标 | route/终止/标题/电荷/原子/元素/几何/轨道严格验收、G16/G09 正常终止、步数超限坐标恢复、同几何判定 |
 | `execution.py` | 输入 + 环境 → 作业状态 | local/SSH/already_on_server、direct/PBS/Slurm、doctor 预检、提交/取回/关闭状态、参数引用与注入防护 |
-| `learning.py` | 合格标签 + 候选 → 预测与验证 | 完整产物 Morgan+8 描述符特征、四算法估计器、Tanimoto/RBF 混合核、最远点初始集、骨架分组交叉验证、排序指标 |
-| `workflow.py` | 全部阶段 → SQLite 状态与报告 | 运行锁、计划/摘要校验、发现/构建/准备、去重提交与预算、submission_unknown 阻塞与 reconcile、attempt 续算、分支同步与终态失败处理、报告/CSV |
+| `learning.py` | 合格标签 + 候选 → 预测与验证 | 完整产物 Morgan+8 描述符特征、四算法估计器、Tanimoto/RBF 混合核、最远点初始集/补样、按实际候选数自适应的初始/批量规模、骨架分组交叉验证、排序指标 |
+| `workflow.py` | 全部阶段 → SQLite 状态与报告 | 运行锁、科学摘要（排除 execution）与授权转换、独立运行实例 ID、发现/构建/准备、去重提交与预算、submission_unknown 阻塞与 reconcile、attempt 续算、分支同步与终态失败/补样、失败策略成本报告、模板/连接来源 manifest |
 | `cli.py` | 命令行 → JSON 输出 | `oea` 子命令与错误退出码 |
 | `common.py` | 工具函数 | 原子写文件/JSON/CSV、sha256 摘要、跨平台运行锁 |
 
@@ -51,11 +52,11 @@ Agent 负责理解、路由和解释；结构编辑、预算、提交去重和�
 
 每次检索保存请求参数、请求时间、响应摘要和原始响应文件。候选保存数据库 ID、结构、来源 URL、首次出现时间和查询 ID；同结构来自多个来源时保留全部来源。固定请求预算、结果数量上限、重试次数和退避；遇到服务端截断或本地上限时报告 `truncated=true`。网络错误与合法零结果分别记录。缓存不得伪装成新检索。
 
-数据库检索结果的有效候选多于用户指定构建数量时，不按 PubChem 返回顺序简单截取前 N 个：`select_diverse()` 先为每个不同的 Murcko 骨架选取代表分子，再按 Morgan 指纹最大最小 Tanimoto 距离（最远点采样）补足剩余名额，尽量覆盖不同骨架与结构类型；选中的数量不足时仍报告 `truncated=true`，`discovery-report.json` 记录入选分子数与骨架数。用户自己显式给出的 SMILES 清单则保持原顺序截取。
+数据库检索结果的有效候选多于用户指定构建数量时，不按 PubChem 返回顺序简单截取前 N 个：`select_diverse()` 先为每个不同的 Murcko 骨架选取代表分子（组内逐行相似度和求中位，超大组回退首个成员），再按 Morgan 指纹最大最小 Tanimoto 距离（增量最远点采样，内存 O(N)）补足剩余名额；选中的数量不足时仍报告 `truncated=true`，`discovery-report.json` 记录入选分子数、骨架数与每侧 `funnel` 漏斗（原始记录/拒绝/唯一有效/上限/入选/截断/请求上限/选择方式）。检索是带 MaxRecords 上限的候选快照，不能宣称覆盖全部 PubChem 合格单体。用户自己显式给出的 SMILES 清单则保持原顺序截取。
 
 ## 4. 状态与恢复
 
-使用每次运行独立的 SQLite 数据库（`state.sqlite`，单行 JSON 状态），通过跨平台协调锁 `.coordinator.lock` 串行化公共命令；高并发计算由调度器承担。候选状态：`discovered → validated → constructed → geometry_ready → input_ready`，各阶段失败记录为 `rejected` 并附原因/证据，不静默跳过。
+使用每次运行独立的 SQLite 数据库（`state.sqlite`，单行 JSON 状态，事务提交后显式关闭连接），通过跨平台协调锁 `.coordinator.lock` 串行化公共命令；高并发计算由调度器承担。任务科学摘要不含 `execution`；仅执行授权模式（prepare_only→execute）变化可在原目录重新 plan 并记录 `authorization_history`。每次新建运行生成独立 UUID `run_id`，远端目标目录已存在时拒绝覆盖。终态失败使初始集不足时自动最远点补样并记录 `baseline_history`。候选状态：`discovered → validated → constructed → geometry_ready → input_ready`，各阶段失败记录为 `rejected` 并附原因/证据，不静默跳过。
 
 计算尝试状态：`planned → submitting → queued/running → finished → accepted/rejected`。提交超时或回执不明进入 `submission_unknown`，恢复时先核对调度器（`reconcile`），不直接重提。每次计算重试是新 attempt，引用原 attempt；输入、输出及终止原因只追加归档。步骤上限续算需验证末次坐标和元素顺序；SCF、几何不变和协议变化分别处理。默认每分子最多 2 次重试（可配置），重试也计入总作业预算。终态失败不阻塞分支推进，但保留在拒绝表与报告。
 
@@ -70,6 +71,10 @@ Agent 负责理解、路由和解释；结构编辑、预算、提交去重和�
 不要仅凭文件名或分子名称共享 DFT 结果。相同产物而不同来源可以共享结果；不同协议不可混合训练（任务摘要改变必须新建运行）。
 
 ## 6. Gaussian 与计算环境
+
+主动学习 `initial_samples`/`batch_size` 默认 `auto` 策略：`prepare` 按实际 ready 候选数 N 计算（N=10 取 10；否则 `min(max(10, ceil(0.4N)), N-1)` 且不超过提交预算；批量 `max(1, min(10, ceil(0.1N)))`），写入 `screening-report.json`、state 与 `report.md`；`advance`/补样使用有效值。
+
+主动学习默认 `failure_policy=global_shared_infeasible`：分支间共享去重 DFT 尝试与全局终态失败可行域，但成功标签训练集按分支本地归属；`round-comparison.json` 与 `report.md` 报告每分支逻辑查询数、失败归属、共享成功标签以及全局唯一尝试/失败/重试成本。
 
 执行前使用者明确选择自己的电脑或服务器。服务器需指定 `ssh`、`already_on_server` 等连接方式，并独立指定调度器（`none`/`pbs`/`slurm`）。所有连接与资源配置和材料任务分离，详见 [计算环境规范](../skills/organic-electrode-design/references/compute-environment.md)。未配置环境、未设置 `execution.mode=execute` 或未带 `--execute` 时阻止提交。
 

@@ -4,18 +4,21 @@ from pathlib import Path
 
 from .common import digest, need, save_json, write_text
 
+_LEFT = r"(?<![A-Za-z0-9])"
+_RIGHT = r"(?![A-Za-z0-9])"
 PATTERNS = {
-    "quantum.method": r"\b(?:ω?B97X-?D|wB97XD|CAM-?B3LYP|M06-?2X|M06|PBE0|B3LYP-?D3|B3LYP|B3PW91|HSE06|TPSS|PBE)\b",
-    "quantum.basis": r"\b(?:def2[- ]?(?:TZVPP|TZVP|SVP)|6-31(?:1)?\+?\+?G\((?:d(?:,p)?|p)\)|6-31G|cc-pV(?:D|T|Q)Z)\b",
-    "quantum.solvation.model": r"\b(?:SMD|IEFPCM|PCM|CPCM)\b",
-    "quantum.solvation.solvent": r"\b(?:water|acetonitrile|tetrahydrofuran|THF|N,N-dimethylformamide|DMF|dichloromethane|DCM|chloroform|toluene|dimethyl sulfoxide|DMSO|ethanol|methanol|acetone|chlorobenzene|1,4-dioxane)\b",
-    "quantum.dispersion": r"\b(?:EmpiricalDispersion\s*=\s*GD3BJ|GD3BJ|D3\(BJ\)|GD3|D3 correction|Grimme)\b",
-    "quantum.optimization": r"\b(?:geometry optimization|geometry optimi[sz]ation|opt\s*\+\s*freq|optimization of the geometry|Opt(?:=|\b))\b",
-    "quantum.frequency": r"\b(?:frequency (?:calculation|analysis|computation)s?|vibrational frequenc(?:y|ies)|no imaginary frequenc(?:y|ies)|opt\s*\+\s*freq|freq\b)\b",
-    "quantum.charge": r"\b(?:charge\s*(?:of|=|:)?\s*-?\d+|neutral(?: molecule)?|closed[- ]shell)\b",
-    "quantum.multiplicity": r"\b(?:multiplicity\s*(?:of|=|:)?\s*\d+|singlet(?: state)?|doublet|triplet)\b",
-    "model.template_hint": r"\b(?:N-?H[- ]?capp?ed|C-?H[- ]?capp?ed|hydrogen[- ]?capp?ed|terminal (?:amino|amine|anhydride)|imide[- ]?terminated|end[- ]?capped|finite (?:molecular )?model|repeat unit|oligomer|monomer|dimer|trimer)\b",
-    "software.version": r"\bGaussian\s*(?:16|09|03|G16|G09)\b",
+    "quantum.method": _LEFT + r"(?:ω?B97X-?D|wB97XD|CAM-?B3LYP|M06-?2X|M06|PBE0|B3LYP-?D3|B3LYP|B3PW91|HSE06|TPSS|PBE)" + _RIGHT,
+    "quantum.basis": _LEFT + r"(?:def2[- ]?(?:TZVPP|TZVP|SVP)|6-31(?:1)?\+?\+?G\((?:d(?:,p)?|p)\)|6-31G|cc-pV(?:D|T|Q)Z)" + _RIGHT,
+    "quantum.solvation.model": _LEFT + r"(?:SMD|IEFPCM|PCM|CPCM)" + _RIGHT,
+    "quantum.solvation.solvent": _LEFT + r"(?:water|acetonitrile|tetrahydrofuran|THF|N,N-dimethylformamide|DMF|dichloromethane|DCM|chloroform|toluene|dimethyl sulfoxide|DMSO|ethanol|methanol|acetone|chlorobenzene|1,4-dioxane)" + _RIGHT,
+    "quantum.dispersion": _LEFT + r"(?:EmpiricalDispersion\s*=\s*GD3BJ|GD3BJ|D3\(BJ\)|GD3|D3 correction|Grimme)" + _RIGHT,
+    "quantum.optimization": _LEFT + r"(?:geometry optimi[sz]ation|opt\s*\+\s*freq|optimization of the geometry|Opt(?==|(?![A-Za-z0-9])))" + _RIGHT,
+    "quantum.frequency": _LEFT + r"(?:frequency (?:calculation|analysis|computation)s?|vibrational frequenc(?:y|ies)|no imaginary frequenc(?:y|ies)|opt\s*\+\s*freq|freq(?![A-Za-z0-9]))" + _RIGHT,
+    "quantum.charge": _LEFT + r"(?:charge\s*(?:of|=|:)?\s*-?\d+|neutral(?: molecule)?|closed[- ]shell)" + _RIGHT,
+    "quantum.multiplicity": _LEFT + r"(?:multiplicity\s*(?:of|=|:)?\s*\d+|singlet(?: state)?|doublet|triplet)" + _RIGHT,
+    "model.template_hint": _LEFT + r"(?:N-?H[- ]?capp?ed|C-?H[- ]?capp?ed|hydrogen[- ]?capp?ed|terminal (?:amino|amine|anhydride|carboxyl|hydroxyl)|(?:COOH|NH2|OH|NCO)[- ]?terminated|imide[- ]?terminated|end[- ]?capped|finite (?:molecular )?model|repeat unit|oligomer|monomer|dimer|trimer)" + _RIGHT,
+    "reaction.type": _LEFT + r"(?:imidization|imidation|polyimide|polyamide|polyester|polyurethane|Schiff[- ]base|imine|amide|ester|urethane|carbamate)" + _RIGHT,
+    "software.version": _LEFT + r"Gaussian\s*(?:16|09|03|G16|G09)" + _RIGHT,
 }
 UNRESOLVED_FIELDS = (
     "model.template", "model.connection", "model.capping",
@@ -65,7 +68,8 @@ def read_references(task_path, task, output):
                                      "extraction_method": "text_pattern", "applicability": "unresolved"})
         for field in UNRESOLVED_FIELDS:
             if field not in found_fields:
-                evidence.append({"field": field, "value": None, "status": "not_reported",
+                evidence.append({"field": field, "value": None, "status": "not_detected_in_extracted_text",
+                                 "absence_verified": False,
                                  "source_id": identity, "pdf_page": None, "locator": {"pdf_page": None}})
     values = {}
     for item in evidence:
@@ -76,6 +80,7 @@ def read_references(task_path, task, output):
               "candidate_values": {field: sorted(items) for field, items in sorted(values.items())},
               "potential_conflicts": conflicts,
               "automatic_protocol_resolution": False,
+              "not_detected_is_not_proof_of_absence": True,
               "next_step": "Agent reads page text and figures, reviews context and fills explicit task fields with citations."}
     save_json(output / "method-evidence.json", report)
     return report

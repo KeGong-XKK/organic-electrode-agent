@@ -1,0 +1,21 @@
+{
+  "engine_version": "0.1.0",
+  "rdkit_version": "2026.03.1",
+  "python_version": "3.13.9",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "digest_version": 2,
+  "task_digest": "f6c61f3e244ba591d7729ec0f1c8aebbee64faed5c096db00c28d92a98876660",
+  "created": "2026-12-25T06:27:43.027531+00:00",
+  "run_id": "R-12ea607bdd9949d5",
+  "template_id": "diacid-diamine-amide-v1",
+  "template_digest": "6cc3528b1c275e9ae12502ea1cb2c609710e8861c01d05ee5e4b8cd42d5e97d6",
+  "template_source": "builtin:diacid-diamine-amide-v1.json",
+  "connection_source": "user_specified",
+  "authorization_history": [
+    {
+      "at": "2026-12-25T06:27:46.509930+00:00",
+      "from": "prepare_only",
+      "to": "execute"
+    }
+  ]
+}

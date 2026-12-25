@@ -43,7 +43,7 @@ SSH 的连接方式与 PBS/Torque、Slurm 的调度方式是两个独立字段�
 
 `oea doctor --environment env.json` 检查配置完整性（`load_environment`）并调用 `Executor.doctor()`：检查本地/远端 Gaussian 可执行文件或包装器、调度命令（qsub/sbatch）、`work_dir`/`scratch_dir` 可写；SSH 模式检查本机 `ssh` 可执行。预检不提交测试计算，不输出凭据。
 
-- 远端提交：作业目录为 `work_dir/<run_id>/<candidate_id>/attempt_<n>`；提交前保存 `attempt` 状态为 `submitting`，调用外部提交后保存 `scheduler_id`；返回无法解析时标记 `submission_unknown`。
+- 远端提交：作业目录为 `work_dir/<run_id>/<candidate_id>/attempt_<n>`（`run_id` 为每个运行实例独立的 UUID 标识；目标目录已存在时拒绝覆盖）；提交前保存 `attempt` 状态为 `submitting`，调用外部提交后保存 `scheduler_id`；返回无法解析时标记 `submission_unknown`。
 - 未知提交（超时、连接中断、回执不合法）必须先 `oea reconcile --run ... --id <candidate_id> --scheduler-id <jobid>` 由用户提供调度器作业号并核对，之后才允许继续提交；local/direct 执行没有自动 reconcile，需人工检查输出与进程。
 - 轮询/取回：`oea collect` 下载/读取 `identifier.out` 并校验输入摘要；调度器作业未关闭时不验收不完整日志；`closed()` 对 PBS 用 `qstat -f`，对 Slurm 用 `squeue -h -j`（已完成作业视为关闭）。
 - 重试：步数超限（`opt_step_limit`）且仍有 `max_retries_per_molecule` 额度时，`oea restart --execute` 从日志中最后已验证坐标生成新 attempt（拒绝重复旧几何）；每次重试计入总提交预算。其他失败为终态拒绝并记录原因。
@@ -54,3 +54,15 @@ SSH 的连接方式与 PBS/Torque、Slurm 的调度方式是两个独立字段�
 - 不自动在登录节点运行 Gaussian；`scheduler.kind` 必须显式选择。
 - 仅支持单段几何优化日志（不支持 opt+freq 或多 Link1 分段）；接受 Gaussian 16/09 正常终止行，但开放壳层/非限制性 SCF 被拒绝。
 - `already_on_server` 要求引擎已在目标服务器上运行；SSH 执行依赖本机 OpenSSH 客户端与已配置的 SSH config/agent。
+
+## Windows Gaussian 09W / 16W 调用选项
+
+- `gaussian.input_mode`：`"stdin"`（默认，`executable < input.gjf > output.out`，适用于 Unix/Linux 与标准命令行）或 `"file_args"`（`executable input.gjf output.out`，Windows 版 `g09.exe`/`g09w.exe` 需要此方式；Windows 上使用 stdin 重定向会报 `PGFIO-F-211 invalid file name`）。
+- `gaussian.executable_dir`（可选）：显式设置 `GAUSS_EXEDIR`；未提供且 `executable` 为绝对路径时引擎自动取其父目录作为 `GAUSS_EXEDIR`。Windows 09W 若未设置该变量会报 `No executable for file l1.exe`。
+- 本地 `scheduler.kind="none"` 的 `file_args` 模式直接调用可执行文件；`stdin` 模式保持原行为。两者都设置 `GAUSS_SCRDIR`；Windows Gaussian 09W 的实际临时文件通常写在作业当前目录，因此并发本地测试需为每个作业保留独立目标目录。
+- 示例（本地 Gaussian 09W）：
+  ```json
+  "gaussian": {"executable": "F:/G09W/g09.exe", "wrapper": null,
+               "input_mode": "file_args", "executable_dir": "F:/G09W"}
+  ```
+- 快速连通性测试可显式设置简单协议（例如 `HF/STO-3G` + `optimization_convergence: "loose"` + `optimization_hessian: "initial"`），但正式任务必须从用户指定或参考文献得到方法、基组、色散与溶剂；引擎默认值不会因测试而改变。

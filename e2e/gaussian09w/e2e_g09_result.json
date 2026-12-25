@@ -1,0 +1,716 @@
+{
+  "real_gaussian": true,
+  "gaussian_executable": "F:/G09W/g09.exe",
+  "gaussian_version": "Gaussian 09:  IA32W-G09RevC.01 23-Sep-2011",
+  "test_only_protocol": {
+    "method": "HF",
+    "basis": "STO-3G",
+    "dispersion": null,
+    "solvation": null,
+    "charge": 0,
+    "multiplicity": 1,
+    "optimization_max_cycles": 30,
+    "optimization_convergence": "loose",
+    "optimization_hessian": "initial",
+    "frequency": false
+  },
+  "test_only_note": "HF/STO-3G with Loose convergence and CalcFC was used only to speed up this pipeline smoke test. Real tasks must obtain method/basis/dispersion/solvation from the user or reviewed literature.",
+  "cli_history": [
+    {
+      "command": [
+        "organic_electrode",
+        "doctor",
+        "--environment",
+        ".\\e2e\\gaussian09w\\env.json"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"status\": \"ready\",\n  \"target\": \"local_computer\",\n  \"connection\": \"local\",\n  \"scheduler\": \"none\"\n}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "organic_electrode",
+        "plan",
+        ".\\e2e\\gaussian09w\\task.json",
+        "--output",
+        ".\\e2e\\gaussian09w\\run"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"status\": \"planned\",\n  \"algorithms\": [\n    \"ridge\",\n    \"tanimoto_krr\",\n    \"random_forest\",\n    \"extra_trees\"\n  ],\n  \"template_id\": \"diacid-diamine-amide-v1\",\n  \"run\": \".\\\\e2e\\\\gaussian09w\\\\run\"\n}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "organic_electrode",
+        "discover",
+        "--run",
+        ".\\e2e\\gaussian09w\\run"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"a\": [\n    {\n      \"id\": \"S-ca3015cb5d2d8cf6a00d\",\n      \"smiles\": \"O=C(O)C(=O)O\",\n      \"role\": \"diacid\",\n      \"provenance\": [\n        {\n          \"source_kind\": \"user_supplied\",\n          \"input\": {\n            \"mode\": \"smiles\",\n            \"value\": \"O=C(O)C(=O)O\"\n          }\n        }\n      ]\n    }\n  ],\n  \"b\": [\n    {\n      \"id\": \"S-1bced32a59b44baa77ab\",\n      \"smiles\": \"NCCN\",\n      \"role\": \"diamine\",\n      \"provenance\": [\n        {\n          \"source_kind\": \"user_supplied\",\n          \"input\": {\n            \"mode\": \"smiles\",\n            \"value\": \"NCCN\"\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"S-1e1c32ca864ff0fb41b8\",\n      \"smiles\": \"NCCCN\",\n      \"role\": \"diamine\",\n      \"provenance\": [\n        {\n          \"source_kind\": \"user_supplied\",\n          \"input\": {\n            \"mode\": \"smiles\",\n            \"value\": \"NCCCN\"\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"S-d574ec25db044a05d1af\",\n      \"smiles\": \"NCCCCN\",\n      \"role\": \"diamine\",\n      \"provenance\": [\n        {\n          \"source_kind\": \"user_supplied\",\n          \"input\": {\n            \"mode\": \"smiles\",\n            \"value\": \"NCCCCN\"\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"S-f3ac36d541b0662aa3db\",\n      \"smiles\": \"CC(CN)CN\",\n      \"role\": \"diamine\",\n      \"provenance\": [\n        {\n          \"source_kind\": \"user_supplied\",\n          \"input\": {\n            \"mode\": \"smiles\",\n            \"value\": \"NCC(C)CN\"\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"S-89059a8740c0128bc484\",\n      \"smiles\": \"CC(C)(CN)CN\",\n      \"role\": \"diamine\",\n      \"provenance\": [\n        {\n          \"source_kind\": \"user_supplied\",\n          \"input\": {\n            \"mode\": \"smiles\",\n            \"value\": \"NCC(C)(C)CN\"\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"S-a6ac96c469e57c7ed0bd\",\n      \"smiles\": \"NCC(O)CN\",\n      \"role\": \"diamine\",\n      \"provenance\": [\n        {\n          \"source_kind\": \"user_supplied\",\n          \"input\": {\n            \"mode\": \"smiles\",\n            \"value\": \"NCC(O)CN\"\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"S-614a6b796d328405c213\",\n      \"smiles\": \"Nc1ccc(N)cc1\",\n      \"role\": \"diamine\",\n      \"provenance\": [\n        {\n          \"source_kind\": \"user_supplied\",\n          \"input\": {\n            \"mode\": \"smiles\",\n            \"value\": \"Nc1ccc(N)cc1\"\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"S-80243c9637fc247a348c\",\n      \"smiles\": \"Nc1ccc(N)nc1\",\n      \"role\": \"diamine\",\n      \"provenance\": [\n        {\n          \"source_kind\": \"user_supplied\",\n          \"input\": {\n            \"mode\": \"smiles\",\n            \"value\": \"Nc1ncc(N)cc1\"\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"S-702a454c2661d9770f35\",\n      \"smiles\": \"Nc1csc(N)c1\",\n      \"role\": \"diamine\",\n      \"provenance\": [\n        {\n          \"source_kind\": \"user_supplied\",\n          \"input\": {\n            \"mode\": \"smiles\",\n            \"value\": \"Nc1cc(N)sc1\"\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"S-85724deb586b0fd3adee\",\n      \"smiles\": \"Nc1coc(N)c1\",\n      \"role\": \"diamine\",\n      \"provenance\": [\n        {\n          \"source_kind\": \"user_supplied\",\n          \"input\": {\n            \"mode\": \"smiles\",\n            \"value\": \"Nc1cc(N)oc1\"\n          }\n        }\n      ]\n    },\n    {\n      \"id\": \"S-3c029485eebb5499aaaa\",\n      \"smiles\": \"NC1CCCCC1N\",\n      \"role\": \"diamine\",\n      \"provenance\": [\n        {\n          \"source_kind\": \"user_supplied\",\n          \"input\": {\n            \"mode\": \"smiles\",\n            \"value\": \"NC1CCCCC1N\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "organic_electrode",
+        "build",
+        "--run",
+        ".\\e2e\\gaussian09w\\run"
+      ],
+      "returncode": 0,
+      "stdout": "[\n  {\n    \"id\": \"M-0045db755619647ace83\",\n    \"product_smiles\": \"Nc1csc(NC(=O)C(=O)O)c1\",\n    \"formula\": \"C6H6N2O3S\",\n    \"attachment_maps\": [\n      {\n        \"a_site\": 0,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][c:11]1[s:10][cH:9][c:8]([NH2:7])[cH:13]1\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][c:11]1[s:10][cH:9][c:8]([NH2:7])[cH:13]1\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 4\n      }\n    ],\n    \"model\": \"ab-amide-open-v1\",\n    \"template_id\": \"diacid-diamine-amide-v1\",\n    \"feasibility_status\": \"virtual_unverified\",\n    \"unspecified_stereo\": 0,\n    \"parents\": [\n      {\n        \"a\": \"S-ca3015cb5d2d8cf6a00d\",\n        \"b\": \"S-702a454c2661d9770f35\",\n        \"a_smiles\": \"O=C(O)C(=O)O\",\n        \"b_smiles\": \"Nc1csc(N)c1\",\n        \"attachment_maps\": [\n          {\n            \"a_site\": 0,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][c:11]1[s:10][cH:9][c:8]([NH2:7])[cH:13]1\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][c:11]1[s:10][cH:9][c:8]([NH2:7])[cH:13]1\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 4\n          }\n        ]\n      }\n    ],\n    \"cv_group\": \"G-d4b9d9b7a52f5455\",\n    \"cv_scope\": \"held_out_b_scaffolds_other_component_may_be_shared\"\n  },\n  {\n    \"id\": \"M-008bed536c6fcc1e813f\",\n    \"product_smiles\": \"Nc1ccc(NC(=O)C(=O)O)nc1\",\n    \"formula\": \"C7H7N3O3\",\n    \"attachment_maps\": [\n      {\n        \"a_site\": 0,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][c:11]1[cH:10][cH:9][c:8]([NH2:7])[cH:14][n:13]1\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][c:11]1[cH:10][cH:9][c:8]([NH2:7])[cH:14][n:13]1\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 4\n      }\n    ],\n    \"model\": \"ab-amide-open-v1\",\n    \"template_id\": \"diacid-diamine-amide-v1\",\n    \"feasibility_status\": \"virtual_unverified\",\n    \"unspecified_stereo\": 0,\n    \"parents\": [\n      {\n        \"a\": \"S-ca3015cb5d2d8cf6a00d\",\n        \"b\": \"S-80243c9637fc247a348c\",\n        \"a_smiles\": \"O=C(O)C(=O)O\",\n        \"b_smiles\": \"Nc1ccc(N)nc1\",\n        \"attachment_maps\": [\n          {\n            \"a_site\": 0,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][c:11]1[cH:10][cH:9][c:8]([NH2:7])[cH:14][n:13]1\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][c:11]1[cH:10][cH:9][c:8]([NH2:7])[cH:14][n:13]1\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 4\n          }\n        ]\n      }\n    ],\n    \"cv_group\": \"G-8e234a1b926afcff\",\n    \"cv_scope\": \"held_out_b_scaffolds_other_component_may_be_shared\"\n  },\n  {\n    \"id\": \"M-17323aff94fd9368db5b\",\n    \"product_smiles\": \"NC1CCCCC1NC(=O)C(=O)O\",\n    \"formula\": \"C8H14N2O3\",\n    \"attachment_maps\": [\n      {\n        \"a_site\": 0,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][CH:8]1[CH2:9][CH2:10][CH2:11][CH2:12][CH:13]1[NH2:14]\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 0,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 14,\n          \"b.c\": 13\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:14][CH:13]1[CH:8]([NH2:7])[CH2:9][CH2:10][CH2:11][CH2:12]1\",\n        \"retained_amine_map\": 14,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][CH:8]1[CH2:9][CH2:10][CH2:11][CH2:12][CH:13]1[NH2:14]\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 4\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 14,\n          \"b.c\": 13\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:14][CH:13]1[CH:8]([NH2:7])[CH2:9][CH2:10][CH2:11][CH2:12]1\",\n        \"retained_amine_map\": 14,\n        \"carbonyl_c_map\": 4\n      }\n    ],\n    \"model\": \"ab-amide-open-v1\",\n    \"template_id\": \"diacid-diamine-amide-v1\",\n    \"feasibility_status\": \"virtual_unverified\",\n    \"unspecified_stereo\": 2,\n    \"parents\": [\n      {\n        \"a\": \"S-ca3015cb5d2d8cf6a00d\",\n        \"b\": \"S-3c029485eebb5499aaaa\",\n        \"a_smiles\": \"O=C(O)C(=O)O\",\n        \"b_smiles\": \"NC1CCCCC1N\",\n        \"attachment_maps\": [\n          {\n            \"a_site\": 0,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][CH:8]1[CH2:9][CH2:10][CH2:11][CH2:12][CH:13]1[NH2:14]\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 0,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 14,\n              \"b.c\": 13\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:14][CH:13]1[CH:8]([NH2:7])[CH2:9][CH2:10][CH2:11][CH2:12]1\",\n            \"retained_amine_map\": 14,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][CH:8]1[CH2:9][CH2:10][CH2:11][CH2:12][CH:13]1[NH2:14]\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 4\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 14,\n              \"b.c\": 13\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:14][CH:13]1[CH:8]([NH2:7])[CH2:9][CH2:10][CH2:11][CH2:12]1\",\n            \"retained_amine_map\": 14,\n            \"carbonyl_c_map\": 4\n          }\n        ]\n      }\n    ],\n    \"cv_group\": \"G-f574862e6f1a00ec\",\n    \"cv_scope\": \"held_out_b_scaffolds_other_component_may_be_shared\"\n  },\n  {\n    \"id\": \"M-1d6f476a695fd89535c3\",\n    \"product_smiles\": \"NCCCCNC(=O)C(=O)O\",\n    \"formula\": \"C6H12N2O3\",\n    \"attachment_maps\": [\n      {\n        \"a_site\": 0,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][CH2:8][CH2:9][CH2:10][CH2:11][NH2:12]\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 0,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][CH2:11][CH2:10][CH2:9][CH2:8][NH2:7]\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][CH2:8][CH2:9][CH2:10][CH2:11][NH2:12]\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 4\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][CH2:11][CH2:10][CH2:9][CH2:8][NH2:7]\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 4\n      }\n    ],\n    \"model\": \"ab-amide-open-v1\",\n    \"template_id\": \"diacid-diamine-amide-v1\",\n    \"feasibility_status\": \"virtual_unverified\",\n    \"unspecified_stereo\": 0,\n    \"parents\": [\n      {\n        \"a\": \"S-ca3015cb5d2d8cf6a00d\",\n        \"b\": \"S-d574ec25db044a05d1af\",\n        \"a_smiles\": \"O=C(O)C(=O)O\",\n        \"b_smiles\": \"NCCCCN\",\n        \"attachment_maps\": [\n          {\n            \"a_site\": 0,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][CH2:8][CH2:9][CH2:10][CH2:11][NH2:12]\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 0,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][CH2:11][CH2:10][CH2:9][CH2:8][NH2:7]\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][CH2:8][CH2:9][CH2:10][CH2:11][NH2:12]\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 4\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][CH2:11][CH2:10][CH2:9][CH2:8][NH2:7]\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 4\n          }\n        ]\n      }\n    ],\n    \"cv_group\": \"G-6a567a647b3a2ae5\",\n    \"cv_scope\": \"held_out_b_scaffolds_other_component_may_be_shared\"\n  },\n  {\n    \"id\": \"M-51b90b9d201a017df13d\",\n    \"product_smiles\": \"Nc1cc(NC(=O)C(=O)O)cs1\",\n    \"formula\": \"C6H6N2O3S\",\n    \"attachment_maps\": [\n      {\n        \"a_site\": 0,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][c:8]1[cH:9][s:10][c:11]([NH2:12])[cH:13]1\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][c:8]1[cH:9][s:10][c:11]([NH2:12])[cH:13]1\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 4\n      }\n    ],\n    \"model\": \"ab-amide-open-v1\",\n    \"template_id\": \"diacid-diamine-amide-v1\",\n    \"feasibility_status\": \"virtual_unverified\",\n    \"unspecified_stereo\": 0,\n    \"parents\": [\n      {\n        \"a\": \"S-ca3015cb5d2d8cf6a00d\",\n        \"b\": \"S-702a454c2661d9770f35\",\n        \"a_smiles\": \"O=C(O)C(=O)O\",\n        \"b_smiles\": \"Nc1csc(N)c1\",\n        \"attachment_maps\": [\n          {\n            \"a_site\": 0,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][c:8]1[cH:9][s:10][c:11]([NH2:12])[cH:13]1\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][c:8]1[cH:9][s:10][c:11]([NH2:12])[cH:13]1\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 4\n          }\n        ]\n      }\n    ],\n    \"cv_group\": \"G-d4b9d9b7a52f5455\",\n    \"cv_scope\": \"held_out_b_scaffolds_other_component_may_be_shared\"\n  },\n  {\n    \"id\": \"M-53bcc7b6fb25c7fe6cd2\",\n    \"product_smiles\": \"Nc1cc(NC(=O)C(=O)O)co1\",\n    \"formula\": \"C6H6N2O4\",\n    \"attachment_maps\": [\n      {\n        \"a_site\": 0,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][c:8]1[cH:9][o:10][c:11]([NH2:12])[cH:13]1\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][c:8]1[cH:9][o:10][c:11]([NH2:12])[cH:13]1\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 4\n      }\n    ],\n    \"model\": \"ab-amide-open-v1\",\n    \"template_id\": \"diacid-diamine-amide-v1\",\n    \"feasibility_status\": \"virtual_unverified\",\n    \"unspecified_stereo\": 0,\n    \"parents\": [\n      {\n        \"a\": \"S-ca3015cb5d2d8cf6a00d\",\n        \"b\": \"S-85724deb586b0fd3adee\",\n        \"a_smiles\": \"O=C(O)C(=O)O\",\n        \"b_smiles\": \"Nc1coc(N)c1\",\n        \"attachment_maps\": [\n          {\n            \"a_site\": 0,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][c:8]1[cH:9][o:10][c:11]([NH2:12])[cH:13]1\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][c:8]1[cH:9][o:10][c:11]([NH2:12])[cH:13]1\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 4\n          }\n        ]\n      }\n    ],\n    \"cv_group\": \"G-5e27ff972a644b6d\",\n    \"cv_scope\": \"held_out_b_scaffolds_other_component_may_be_shared\"\n  },\n  {\n    \"id\": \"M-865c2c963108f066ff0f\",\n    \"product_smiles\": \"CC(CN)CNC(=O)C(=O)O\",\n    \"formula\": \"C6H12N2O3\",\n    \"attachment_maps\": [\n      {\n        \"a_site\": 0,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 10,\n          \"b.c\": 9\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:10][CH2:9][CH:8]([CH3:7])[CH2:11][NH2:12]\",\n        \"retained_amine_map\": 10,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 0,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][CH2:11][CH:8]([CH3:7])[CH2:9][NH2:10]\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 10,\n          \"b.c\": 9\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:10][CH2:9][CH:8]([CH3:7])[CH2:11][NH2:12]\",\n        \"retained_amine_map\": 10,\n        \"carbonyl_c_map\": 4\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][CH2:11][CH:8]([CH3:7])[CH2:9][NH2:10]\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 4\n      }\n    ],\n    \"model\": \"ab-amide-open-v1\",\n    \"template_id\": \"diacid-diamine-amide-v1\",\n    \"feasibility_status\": \"virtual_unverified\",\n    \"unspecified_stereo\": 1,\n    \"parents\": [\n      {\n        \"a\": \"S-ca3015cb5d2d8cf6a00d\",\n        \"b\": \"S-f3ac36d541b0662aa3db\",\n        \"a_smiles\": \"O=C(O)C(=O)O\",\n        \"b_smiles\": \"CC(CN)CN\",\n        \"attachment_maps\": [\n          {\n            \"a_site\": 0,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 10,\n              \"b.c\": 9\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:10][CH2:9][CH:8]([CH3:7])[CH2:11][NH2:12]\",\n            \"retained_amine_map\": 10,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 0,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][CH2:11][CH:8]([CH3:7])[CH2:9][NH2:10]\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 10,\n              \"b.c\": 9\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:10][CH2:9][CH:8]([CH3:7])[CH2:11][NH2:12]\",\n            \"retained_amine_map\": 10,\n            \"carbonyl_c_map\": 4\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][CH2:11][CH:8]([CH3:7])[CH2:9][NH2:10]\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 4\n          }\n        ]\n      }\n    ],\n    \"cv_group\": \"G-6a567a647b3a2ae5\",\n    \"cv_scope\": \"held_out_b_scaffolds_other_component_may_be_shared\"\n  },\n  {\n    \"id\": \"M-9eefe44e9434ee878c6b\",\n    \"product_smiles\": \"Nc1ccc(NC(=O)C(=O)O)cc1\",\n    \"formula\": \"C8H8N2O3\",\n    \"attachment_maps\": [\n      {\n        \"a_site\": 0,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][c:8]1[cH:9][cH:10][c:11]([NH2:12])[cH:13][cH:14]1\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 0,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][c:11]1[cH:10][cH:9][c:8]([NH2:7])[cH:14][cH:13]1\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][c:8]1[cH:9][cH:10][c:11]([NH2:12])[cH:13][cH:14]1\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 4\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][c:11]1[cH:10][cH:9][c:8]([NH2:7])[cH:14][cH:13]1\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 4\n      }\n    ],\n    \"model\": \"ab-amide-open-v1\",\n    \"template_id\": \"diacid-diamine-amide-v1\",\n    \"feasibility_status\": \"virtual_unverified\",\n    \"unspecified_stereo\": 0,\n    \"parents\": [\n      {\n        \"a\": \"S-ca3015cb5d2d8cf6a00d\",\n        \"b\": \"S-614a6b796d328405c213\",\n        \"a_smiles\": \"O=C(O)C(=O)O\",\n        \"b_smiles\": \"Nc1ccc(N)cc1\",\n        \"attachment_maps\": [\n          {\n            \"a_site\": 0,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][c:8]1[cH:9][cH:10][c:11]([NH2:12])[cH:13][cH:14]1\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 0,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][c:11]1[cH:10][cH:9][c:8]([NH2:7])[cH:14][cH:13]1\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][c:8]1[cH:9][cH:10][c:11]([NH2:12])[cH:13][cH:14]1\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 4\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][c:11]1[cH:10][cH:9][c:8]([NH2:7])[cH:14][cH:13]1\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 4\n          }\n        ]\n      }\n    ],\n    \"cv_group\": \"G-3575e13941d78da3\",\n    \"cv_scope\": \"held_out_b_scaffolds_other_component_may_be_shared\"\n  },\n  {\n    \"id\": \"M-ac2fdfc6c0e24732e75e\",\n    \"product_smiles\": \"Nc1ccc(NC(=O)C(=O)O)cn1\",\n    \"formula\": \"C7H7N3O3\",\n    \"attachment_maps\": [\n      {\n        \"a_site\": 0,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][c:8]1[cH:9][cH:10][c:11]([NH2:12])[n:13][cH:14]1\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][c:8]1[cH:9][cH:10][c:11]([NH2:12])[n:13][cH:14]1\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 4\n      }\n    ],\n    \"model\": \"ab-amide-open-v1\",\n    \"template_id\": \"diacid-diamine-amide-v1\",\n    \"feasibility_status\": \"virtual_unverified\",\n    \"unspecified_stereo\": 0,\n    \"parents\": [\n      {\n        \"a\": \"S-ca3015cb5d2d8cf6a00d\",\n        \"b\": \"S-80243c9637fc247a348c\",\n        \"a_smiles\": \"O=C(O)C(=O)O\",\n        \"b_smiles\": \"Nc1ccc(N)nc1\",\n        \"attachment_maps\": [\n          {\n            \"a_site\": 0,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][c:8]1[cH:9][cH:10][c:11]([NH2:12])[n:13][cH:14]1\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][c:8]1[cH:9][cH:10][c:11]([NH2:12])[n:13][cH:14]1\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 4\n          }\n        ]\n      }\n    ],\n    \"cv_group\": \"G-8e234a1b926afcff\",\n    \"cv_scope\": \"held_out_b_scaffolds_other_component_may_be_shared\"\n  },\n  {\n    \"id\": \"M-affa149f661229f5865c\",\n    \"product_smiles\": \"Nc1coc(NC(=O)C(=O)O)c1\",\n    \"formula\": \"C6H6N2O4\",\n    \"attachment_maps\": [\n      {\n        \"a_site\": 0,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][c:11]1[o:10][cH:9][c:8]([NH2:7])[cH:13]1\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][c:11]1[o:10][cH:9][c:8]([NH2:7])[cH:13]1\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 4\n      }\n    ],\n    \"model\": \"ab-amide-open-v1\",\n    \"template_id\": \"diacid-diamine-amide-v1\",\n    \"feasibility_status\": \"virtual_unverified\",\n    \"unspecified_stereo\": 0,\n    \"parents\": [\n      {\n        \"a\": \"S-ca3015cb5d2d8cf6a00d\",\n        \"b\": \"S-85724deb586b0fd3adee\",\n        \"a_smiles\": \"O=C(O)C(=O)O\",\n        \"b_smiles\": \"Nc1coc(N)c1\",\n        \"attachment_maps\": [\n          {\n            \"a_site\": 0,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][c:11]1[o:10][cH:9][c:8]([NH2:7])[cH:13]1\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][c:11]1[o:10][cH:9][c:8]([NH2:7])[cH:13]1\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 4\n          }\n        ]\n      }\n    ],\n    \"cv_group\": \"G-5e27ff972a644b6d\",\n    \"cv_scope\": \"held_out_b_scaffolds_other_component_may_be_shared\"\n  },\n  {\n    \"id\": \"M-fb18e1c93ebda1b24cd8\",\n    \"product_smiles\": \"NCC(O)CNC(=O)C(=O)O\",\n    \"formula\": \"C5H10N2O4\",\n    \"attachment_maps\": [\n      {\n        \"a_site\": 0,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][CH2:8][CH:9]([OH:10])[CH2:11][NH2:12]\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 0,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          3\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 2,\n          \"a.o\": 1,\n          \"a.oh\": 3,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][CH2:11][CH:9]([CH2:8][NH2:7])[OH:10]\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 2\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 0,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 7,\n          \"b.c\": 8\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][CH2:8][CH:9]([OH:10])[CH2:11][NH2:12]\",\n        \"retained_amine_map\": 7,\n        \"carbonyl_c_map\": 4\n      },\n      {\n        \"a_site\": 1,\n        \"b_site\": 1,\n        \"template_id\": \"diacid-diamine-amide-v1\",\n        \"deleted_atom_maps\": [\n          6\n        ],\n        \"added_atom_maps\": {},\n        \"coupled_atom_maps\": {\n          \"a.c\": 4,\n          \"a.o\": 5,\n          \"a.oh\": 6,\n          \"b.n\": 12,\n          \"b.c\": 11\n        },\n        \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][CH2:11][CH:9]([CH2:8][NH2:7])[OH:10]\",\n        \"retained_amine_map\": 12,\n        \"carbonyl_c_map\": 4\n      }\n    ],\n    \"model\": \"ab-amide-open-v1\",\n    \"template_id\": \"diacid-diamine-amide-v1\",\n    \"feasibility_status\": \"virtual_unverified\",\n    \"unspecified_stereo\": 1,\n    \"parents\": [\n      {\n        \"a\": \"S-ca3015cb5d2d8cf6a00d\",\n        \"b\": \"S-a6ac96c469e57c7ed0bd\",\n        \"a_smiles\": \"O=C(O)C(=O)O\",\n        \"b_smiles\": \"NCC(O)CN\",\n        \"attachment_maps\": [\n          {\n            \"a_site\": 0,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:7][CH2:8][CH:9]([OH:10])[CH2:11][NH2:12]\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 0,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              3\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 2,\n              \"a.o\": 1,\n              \"a.oh\": 3,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([C:4](=[O:5])[OH:6])[NH:12][CH2:11][CH:9]([CH2:8][NH2:7])[OH:10]\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 2\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 0,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 7,\n              \"b.c\": 8\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:7][CH2:8][CH:9]([OH:10])[CH2:11][NH2:12]\",\n            \"retained_amine_map\": 7,\n            \"carbonyl_c_map\": 4\n          },\n          {\n            \"a_site\": 1,\n            \"b_site\": 1,\n            \"template_id\": \"diacid-diamine-amide-v1\",\n            \"deleted_atom_maps\": [\n              6\n            ],\n            \"added_atom_maps\": {},\n            \"coupled_atom_maps\": {\n              \"a.c\": 4,\n              \"a.o\": 5,\n              \"a.oh\": 6,\n              \"b.n\": 12,\n              \"b.c\": 11\n            },\n            \"mapped_product_smiles\": \"[O:1]=[C:2]([OH:3])[C:4](=[O:5])[NH:12][CH2:11][CH:9]([CH2:8][NH2:7])[OH:10]\",\n            \"retained_amine_map\": 12,\n            \"carbonyl_c_map\": 4\n          }\n        ]\n      }\n    ],\n    \"cv_group\": \"G-6a567a647b3a2ae5\",\n    \"cv_scope\": \"held_out_b_scaffolds_other_component_may_be_shared\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "organic_electrode",
+        "prepare",
+        "--run",
+        ".\\e2e\\gaussian09w\\run"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"status\": \"waiting_initial_dft\",\n  \"ready\": 11,\n  \"initial\": [\n    \"M-0045db755619647ace83\",\n    \"M-17323aff94fd9368db5b\",\n    \"M-865c2c963108f066ff0f\",\n    \"M-ac2fdfc6c0e24732e75e\",\n    \"M-1d6f476a695fd89535c3\",\n    \"M-53bcc7b6fb25c7fe6cd2\",\n    \"M-008bed536c6fcc1e813f\",\n    \"M-51b90b9d201a017df13d\",\n    \"M-affa149f661229f5865c\",\n    \"M-9eefe44e9434ee878c6b\"\n  ],\n  \"screening_effective\": {\n    \"initial_samples\": 10,\n    \"batch_size\": 2,\n    \"max_rounds\": 1,\n    \"ready_candidates\": 11,\n    \"initial_samples_policy\": \"auto_from_candidate_count\",\n    \"batch_size_policy\": \"auto_from_candidate_count\"\n  }\n}",
+      "stderr": ""
+    }
+  ],
+  "doctor": {
+    "status": "ready",
+    "target": "local_computer",
+    "connection": "local",
+    "scheduler": "none"
+  },
+  "build_report": {
+    "template_id": "diacid-diamine-amide-v1",
+    "model_id": "ab-amide-open-v1",
+    "candidate_count": 11,
+    "pairs_considered": 11,
+    "truncated": true,
+    "cv_axis": "b",
+    "groups": 6,
+    "funnel": {
+      "pairs_considered": 11,
+      "pair_failures": 0,
+      "unique_products": 11,
+      "selected": 11,
+      "merged_duplicate_products": 0,
+      "truncated": true
+    }
+  },
+  "screening_report": {
+    "initial_samples": 10,
+    "batch_size": 2,
+    "max_rounds": 1,
+    "ready_candidates": 11,
+    "initial_samples_policy": "auto_from_candidate_count",
+    "batch_size_policy": "auto_from_candidate_count"
+  },
+  "resolution": {
+    "connection_source": "user_specified",
+    "template": {
+      "template_id": "diacid-diamine-amide-v1",
+      "model_id": "ab-amide-open-v1",
+      "source": "builtin:diacid-diamine-amide-v1.json",
+      "digest": "6cc3528b1c275e9ae12502ea1cb2c609710e8861c01d05ee5e4b8cd42d5e97d6"
+    },
+    "evidence": [
+      {
+        "kind": "user",
+        "note": "User specified diacid-diamine-amide-v1 and a TEST-ONLY simple HF/STO-3G protocol to verify the pipeline with local Gaussian 09W; real protocols must come from the user or reviewed literature."
+      }
+    ]
+  },
+  "manifest": {
+    "run_id": "R-094e9d41582a4508",
+    "task_digest": "805be22950081001c75bf14d5afa629e06eeef3b5122edbd86c4f68a994a4580",
+    "template_id": "diacid-diamine-amide-v1",
+    "template_digest": "6cc3528b1c275e9ae12502ea1cb2c609710e8861c01d05ee5e4b8cd42d5e97d6",
+    "template_source": "builtin:diacid-diamine-amide-v1.json",
+    "connection_source": "user_specified",
+    "python_version": "3.13.9"
+  },
+  "cycles": [
+    {
+      "outer": 1,
+      "at": "2026-12-25T06:42:30.994564+00:00",
+      "status": "waiting_round_dft",
+      "accepted": 10,
+      "attempts": 11,
+      "pending": [
+        "M-fb18e1c93ebda1b24cd8"
+      ]
+    },
+    {
+      "outer": 2,
+      "at": "2026-12-25T06:43:34.632104+00:00",
+      "status": "complete",
+      "accepted": 11,
+      "attempts": 12,
+      "pending": []
+    }
+  ],
+  "elapsed_seconds": 893.8,
+  "accepted_labels": 11,
+  "attempts": [
+    {
+      "id": "M-0045db755619647ace83",
+      "attempt": 1,
+      "state": "accepted",
+      "target_dir": ".\\e2e\\gaussian09w\\g09_work\\R-094e9d41582a4508\\M-0045db755619647ace83\\attempt_001",
+      "local_dir": "jobs/M-0045db755619647ace83/attempt_001",
+      "input_digest": "b5dda3fefd6f977b13095093ad1223769b4100ba6113ededb9c3c83d827624ff",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "submitted_at": "2026-12-25T06:28:40.885870+00:00",
+      "scheduler_id": null,
+      "returncode": 0,
+      "log_digest": "61b26e3dd85103bef164097e9993e07eb07265eb84fef00df0f0bad88405ca94",
+      "reason": "accepted"
+    },
+    {
+      "id": "M-008bed536c6fcc1e813f",
+      "attempt": 1,
+      "state": "accepted",
+      "target_dir": ".\\e2e\\gaussian09w\\g09_work\\R-094e9d41582a4508\\M-008bed536c6fcc1e813f\\attempt_001",
+      "local_dir": "jobs/M-008bed536c6fcc1e813f/attempt_001",
+      "input_digest": "5276f81428215a315563b0d7f807945c918a9be268b7caa7f5c0d6fe03e77baf",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "submitted_at": "2026-12-25T06:29:54.973200+00:00",
+      "scheduler_id": null,
+      "returncode": 0,
+      "log_digest": "03c4b8e9b560e0f7203d63307a00511a2be30f8fce8a568fbdb52d6dd4012216",
+      "reason": "accepted"
+    },
+    {
+      "id": "M-17323aff94fd9368db5b",
+      "attempt": 1,
+      "state": "accepted",
+      "target_dir": ".\\e2e\\gaussian09w\\g09_work\\R-094e9d41582a4508\\M-17323aff94fd9368db5b\\attempt_001",
+      "local_dir": "jobs/M-17323aff94fd9368db5b/attempt_001",
+      "input_digest": "598f464a04e6383c556da3bc960c644665e6bf9798cf85fec6afc9ff1aaddd11",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "submitted_at": "2026-12-25T06:31:07.153855+00:00",
+      "scheduler_id": null,
+      "returncode": 0,
+      "log_digest": "7981001262f6242cb24c371e8ed05484e1096fd9fb741141ce7bee3610a3f53d",
+      "reason": "accepted"
+    },
+    {
+      "id": "M-1d6f476a695fd89535c3",
+      "attempt": 1,
+      "state": "accepted",
+      "target_dir": ".\\e2e\\gaussian09w\\g09_work\\R-094e9d41582a4508\\M-1d6f476a695fd89535c3\\attempt_001",
+      "local_dir": "jobs/M-1d6f476a695fd89535c3/attempt_001",
+      "input_digest": "1c68c5ba5526861516d1f5935b9410d7ae226afd01c68ae5112566fddac5a8f3",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "submitted_at": "2026-12-25T06:32:17.341800+00:00",
+      "scheduler_id": null,
+      "returncode": 0,
+      "log_digest": "1650d1c10d20058facdfeeb321ddb0b745706f9a412d1d07b4b602d23daa3407",
+      "reason": "accepted"
+    },
+    {
+      "id": "M-51b90b9d201a017df13d",
+      "attempt": 1,
+      "state": "rejected",
+      "target_dir": ".\\e2e\\gaussian09w\\g09_work\\R-094e9d41582a4508\\M-51b90b9d201a017df13d\\attempt_001",
+      "local_dir": "jobs/M-51b90b9d201a017df13d/attempt_001",
+      "input_digest": "e2e2460e8eb22c965c8422935c9c68eb7dec30a9a9a39cd32d81ddd2c59f68fe",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "submitted_at": "2026-12-25T06:33:05.729612+00:00",
+      "scheduler_id": null,
+      "returncode": 1,
+      "log_digest": "d2b0ebc00c87f12b65540884f79db5e92389167d8d1e71d57ece89a12d503938",
+      "reason": "opt_step_limit"
+    },
+    {
+      "id": "M-53bcc7b6fb25c7fe6cd2",
+      "attempt": 1,
+      "state": "accepted",
+      "target_dir": ".\\e2e\\gaussian09w\\g09_work\\R-094e9d41582a4508\\M-53bcc7b6fb25c7fe6cd2\\attempt_001",
+      "local_dir": "jobs/M-53bcc7b6fb25c7fe6cd2/attempt_001",
+      "input_digest": "2c157d29504404071eeb61ad43bed28d41504e57a2a8134fe4f6cd163a1f8b27",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "submitted_at": "2026-12-25T06:35:20.134889+00:00",
+      "scheduler_id": null,
+      "returncode": 0,
+      "log_digest": "9d430447ee61ffde9c99665b520238f8ae9ad946e6a49f26986d3e11e3ff257c",
+      "reason": "accepted"
+    },
+    {
+      "id": "M-865c2c963108f066ff0f",
+      "attempt": 1,
+      "state": "accepted",
+      "target_dir": ".\\e2e\\gaussian09w\\g09_work\\R-094e9d41582a4508\\M-865c2c963108f066ff0f\\attempt_001",
+      "local_dir": "jobs/M-865c2c963108f066ff0f/attempt_001",
+      "input_digest": "c6ed5d862fda83ffd38b324b27626ca28ef044db712e41e27af1791b5bb2b25b",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "submitted_at": "2026-12-25T06:36:35.965306+00:00",
+      "scheduler_id": null,
+      "returncode": 0,
+      "log_digest": "d45faf4058f01fbe9c790fdce727a4e983f17fe474cd7bab3ce440c2d5e2585c",
+      "reason": "accepted"
+    },
+    {
+      "id": "M-9eefe44e9434ee878c6b",
+      "attempt": 1,
+      "state": "accepted",
+      "target_dir": ".\\e2e\\gaussian09w\\g09_work\\R-094e9d41582a4508\\M-9eefe44e9434ee878c6b\\attempt_001",
+      "local_dir": "jobs/M-9eefe44e9434ee878c6b/attempt_001",
+      "input_digest": "eb5b00f26ed14b9e1be479a3ce0db0bd9421820263bb79f1b573586fd243bbcc",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "submitted_at": "2026-12-25T06:37:44.276059+00:00",
+      "scheduler_id": null,
+      "returncode": 0,
+      "log_digest": "89c9297f5fb21676f0d587946a01071076254426ae298b66aafa32db2d49a4b6",
+      "reason": "accepted"
+    },
+    {
+      "id": "M-ac2fdfc6c0e24732e75e",
+      "attempt": 1,
+      "state": "accepted",
+      "target_dir": ".\\e2e\\gaussian09w\\g09_work\\R-094e9d41582a4508\\M-ac2fdfc6c0e24732e75e\\attempt_001",
+      "local_dir": "jobs/M-ac2fdfc6c0e24732e75e/attempt_001",
+      "input_digest": "855992cdbe5861fcc19347c42581327465783d3a130c4b9bd948f9814f4a6ac0",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "submitted_at": "2026-12-25T06:38:51.990621+00:00",
+      "scheduler_id": null,
+      "returncode": 0,
+      "log_digest": "24f19a15d57b188f30e8166efd721c156416d5324d5f14b06e18c04ee5c168be",
+      "reason": "accepted"
+    },
+    {
+      "id": "M-affa149f661229f5865c",
+      "attempt": 1,
+      "state": "accepted",
+      "target_dir": ".\\e2e\\gaussian09w\\g09_work\\R-094e9d41582a4508\\M-affa149f661229f5865c\\attempt_001",
+      "local_dir": "jobs/M-affa149f661229f5865c/attempt_001",
+      "input_digest": "4d9c27a7c7c2fee899ec80fe40e2cf6761b65d2abe63e5ef9ed2cac3702e897a",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "submitted_at": "2026-12-25T06:40:10.165799+00:00",
+      "scheduler_id": null,
+      "returncode": 0,
+      "log_digest": "31696b14f2af895c51ae5e3e2465b919bd60a6e6af497e76682f6943394259f2",
+      "reason": "accepted"
+    },
+    {
+      "id": "M-51b90b9d201a017df13d",
+      "attempt": 2,
+      "state": "accepted",
+      "target_dir": ".\\e2e\\gaussian09w\\g09_work\\R-094e9d41582a4508\\M-51b90b9d201a017df13d\\attempt_002",
+      "local_dir": "jobs/M-51b90b9d201a017df13d/attempt_002",
+      "input_digest": "7d9f87029e793f158672b54ee9f9da1d1d9bbc19fa71ed783f025559de44d2a8",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "submitted_at": "2026-12-25T06:41:29.316009+00:00",
+      "scheduler_id": null,
+      "returncode": 0,
+      "log_digest": "b3853e4978a13f69eb8e45f3cee1321138d6d3881c487388f28d59c7a2ad8c9f",
+      "reason": "accepted"
+    },
+    {
+      "id": "M-fb18e1c93ebda1b24cd8",
+      "attempt": 1,
+      "state": "accepted",
+      "target_dir": ".\\e2e\\gaussian09w\\g09_work\\R-094e9d41582a4508\\M-fb18e1c93ebda1b24cd8\\attempt_001",
+      "local_dir": "jobs/M-fb18e1c93ebda1b24cd8/attempt_001",
+      "input_digest": "dba675b445e7971353a0f44005796d93ea7f731f6315fa236fdcc238823ec561",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "submitted_at": "2026-12-25T06:42:31.013057+00:00",
+      "scheduler_id": null,
+      "returncode": 0,
+      "log_digest": "28668e81f09392ef32994a6488d39bff8f4aded8639a75fec897bc99bd7c240c",
+      "reason": "accepted"
+    }
+  ],
+  "labels": [
+    {
+      "id": "M-0045db755619647ace83",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "attempt": 1,
+      "log": "jobs/M-0045db755619647ace83/attempt_001/M-0045db755619647ace83.out",
+      "log_digest": "61b26e3dd85103bef164097e9993e07eb07265eb84fef00df0f0bad88405ca94",
+      "minimum_verified": false,
+      "termination": "Normal termination of Gaussian 09",
+      "homo_hartree": -0.21993,
+      "lumo_hartree": 0.20749,
+      "gap_ev": 11.630690709260191
+    },
+    {
+      "id": "M-9eefe44e9434ee878c6b",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "attempt": 1,
+      "log": "jobs/M-9eefe44e9434ee878c6b/attempt_001/M-9eefe44e9434ee878c6b.out",
+      "log_digest": "89c9297f5fb21676f0d587946a01071076254426ae298b66aafa32db2d49a4b6",
+      "minimum_verified": false,
+      "termination": "Normal termination of Gaussian 09",
+      "homo_hartree": -0.21498,
+      "lumo_hartree": 0.21389,
+      "gap_ev": 11.670147219316872
+    },
+    {
+      "id": "M-affa149f661229f5865c",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "attempt": 1,
+      "log": "jobs/M-affa149f661229f5865c/attempt_001/M-affa149f661229f5865c.out",
+      "log_digest": "31696b14f2af895c51ae5e3e2465b919bd60a6e6af497e76682f6943394259f2",
+      "minimum_verified": false,
+      "termination": "Normal termination of Gaussian 09",
+      "homo_hartree": -0.22549,
+      "lumo_hartree": 0.20963,
+      "gap_ev": 11.840218383354298
+    },
+    {
+      "id": "M-ac2fdfc6c0e24732e75e",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "attempt": 1,
+      "log": "jobs/M-ac2fdfc6c0e24732e75e/attempt_001/M-ac2fdfc6c0e24732e75e.out",
+      "log_digest": "24f19a15d57b188f30e8166efd721c156416d5324d5f14b06e18c04ee5c168be",
+      "minimum_verified": false,
+      "termination": "Normal termination of Gaussian 09",
+      "homo_hartree": -0.22936,
+      "lumo_hartree": 0.20616,
+      "gap_ev": 11.851102937852694
+    },
+    {
+      "id": "M-51b90b9d201a017df13d",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "attempt": 2,
+      "log": "jobs/M-51b90b9d201a017df13d/attempt_002/M-51b90b9d201a017df13d.out",
+      "log_digest": "b3853e4978a13f69eb8e45f3cee1321138d6d3881c487388f28d59c7a2ad8c9f",
+      "minimum_verified": false,
+      "termination": "Normal termination of Gaussian 09",
+      "homo_hartree": -0.2201,
+      "lumo_hartree": 0.21701,
+      "gap_ev": 11.894369041983815
+    },
+    {
+      "id": "M-008bed536c6fcc1e813f",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "attempt": 1,
+      "log": "jobs/M-008bed536c6fcc1e813f/attempt_001/M-008bed536c6fcc1e813f.out",
+      "log_digest": "03c4b8e9b560e0f7203d63307a00511a2be30f8fce8a568fbdb52d6dd4012216",
+      "minimum_verified": false,
+      "termination": "Normal termination of Gaussian 09",
+      "homo_hartree": -0.22881,
+      "lumo_hartree": 0.20936,
+      "gap_ev": 11.92321311140456
+    },
+    {
+      "id": "M-53bcc7b6fb25c7fe6cd2",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "attempt": 1,
+      "log": "jobs/M-53bcc7b6fb25c7fe6cd2/attempt_001/M-53bcc7b6fb25c7fe6cd2.out",
+      "log_digest": "9d430447ee61ffde9c99665b520238f8ae9ad946e6a49f26986d3e11e3ff257c",
+      "minimum_verified": false,
+      "termination": "Normal termination of Gaussian 09",
+      "homo_hartree": -0.22744,
+      "lumo_hartree": 0.21537,
+      "gap_ev": 12.049473943585946
+    },
+    {
+      "id": "M-fb18e1c93ebda1b24cd8",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "attempt": 1,
+      "log": "jobs/M-fb18e1c93ebda1b24cd8/attempt_001/M-fb18e1c93ebda1b24cd8.out",
+      "log_digest": "28668e81f09392ef32994a6488d39bff8f4aded8639a75fec897bc99bd7c240c",
+      "minimum_verified": false,
+      "termination": "Normal termination of Gaussian 09",
+      "homo_hartree": -0.312,
+      "lumo_hartree": 0.21065,
+      "gap_ev": 14.222031021465629
+    },
+    {
+      "id": "M-865c2c963108f066ff0f",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "attempt": 1,
+      "log": "jobs/M-865c2c963108f066ff0f/attempt_001/M-865c2c963108f066ff0f.out",
+      "log_digest": "d45faf4058f01fbe9c790fdce727a4e983f17fe474cd7bab3ce440c2d5e2585c",
+      "minimum_verified": false,
+      "termination": "Normal termination of Gaussian 09",
+      "homo_hartree": -0.29789,
+      "lumo_hartree": 0.2261,
+      "gap_ev": 14.25849427903525
+    },
+    {
+      "id": "M-1d6f476a695fd89535c3",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "attempt": 1,
+      "log": "jobs/M-1d6f476a695fd89535c3/attempt_001/M-1d6f476a695fd89535c3.out",
+      "log_digest": "1650d1c10d20058facdfeeb321ddb0b745706f9a412d1d07b4b602d23daa3407",
+      "minimum_verified": false,
+      "termination": "Normal termination of Gaussian 09",
+      "homo_hartree": -0.30237,
+      "lumo_hartree": 0.22298,
+      "gap_ev": 14.295501764329794
+    },
+    {
+      "id": "M-17323aff94fd9368db5b",
+      "protocol_id": "07eeaa48cf18a938e11b891e04dab2c6e8d6ee93ae6acd366c42836f531bf605",
+      "attempt": 1,
+      "log": "jobs/M-17323aff94fd9368db5b/attempt_001/M-17323aff94fd9368db5b.out",
+      "log_digest": "7981001262f6242cb24c371e8ed05484e1096fd9fb741141ce7bee3610a3f53d",
+      "minimum_verified": false,
+      "termination": "Normal termination of Gaussian 09",
+      "homo_hartree": -0.29532,
+      "lumo_hartree": 0.23317,
+      "gap_ev": 14.380945517142198
+    }
+  ],
+  "round_comparison": {
+    "rounds": [
+      {
+        "algorithm": "ridge",
+        "round": 1,
+        "selected": 1,
+        "accepted": 1,
+        "selected_ids": [
+          "M-fb18e1c93ebda1b24cd8"
+        ],
+        "predicted_gap_ev": [
+          13.978151
+        ],
+        "mae_ev": 0.24387970005449588,
+        "lowest_gap_ev": 14.222031021465629
+      },
+      {
+        "algorithm": "tanimoto_krr",
+        "round": 1,
+        "selected": 1,
+        "accepted": 1,
+        "selected_ids": [
+          "M-fb18e1c93ebda1b24cd8"
+        ],
+        "predicted_gap_ev": [
+          9.431989
+        ],
+        "mae_ev": 4.790042022504913,
+        "lowest_gap_ev": 14.222031021465629
+      },
+      {
+        "algorithm": "random_forest",
+        "round": 1,
+        "selected": 1,
+        "accepted": 1,
+        "selected_ids": [
+          "M-fb18e1c93ebda1b24cd8"
+        ],
+        "predicted_gap_ev": [
+          13.891046
+        ],
+        "mae_ev": 0.3309845594208678,
+        "lowest_gap_ev": 14.222031021465629
+      },
+      {
+        "algorithm": "extra_trees",
+        "round": 1,
+        "selected": 1,
+        "accepted": 1,
+        "selected_ids": [
+          "M-fb18e1c93ebda1b24cd8"
+        ],
+        "predicted_gap_ev": [
+          14.26779
+        ],
+        "mae_ev": 0.045759182048998426,
+        "lowest_gap_ev": 14.222031021465629
+      }
+    ],
+    "failure_policy": "global_shared_infeasible",
+    "global_cost": {
+      "unique_molecules_attempted": 11,
+      "unique_attempts": 12,
+      "accepted_unique": 11,
+      "failed_unique": 0,
+      "failed_attempts": 1,
+      "retried_molecules": 1
+    },
+    "branch_cost": [
+      {
+        "algorithm": "ridge",
+        "logical_queries": 11,
+        "accepted_owned": 11,
+        "failed_owned": 0,
+        "shared_labels_used": 1
+      },
+      {
+        "algorithm": "tanimoto_krr",
+        "logical_queries": 11,
+        "accepted_owned": 11,
+        "failed_owned": 0,
+        "shared_labels_used": 1
+      },
+      {
+        "algorithm": "random_forest",
+        "logical_queries": 11,
+        "accepted_owned": 11,
+        "failed_owned": 0,
+        "shared_labels_used": 1
+      },
+      {
+        "algorithm": "extra_trees",
+        "logical_queries": 11,
+        "accepted_owned": 11,
+        "failed_owned": 0,
+        "shared_labels_used": 1
+      }
+    ]
+  },
+  "gaussian_outputs": [
+    "run\\jobs\\M-0045db755619647ace83\\attempt_001\\M-0045db755619647ace83.out",
+    "run\\jobs\\M-008bed536c6fcc1e813f\\attempt_001\\M-008bed536c6fcc1e813f.out",
+    "run\\jobs\\M-17323aff94fd9368db5b\\attempt_001\\M-17323aff94fd9368db5b.out",
+    "run\\jobs\\M-1d6f476a695fd89535c3\\attempt_001\\M-1d6f476a695fd89535c3.out",
+    "run\\jobs\\M-51b90b9d201a017df13d\\attempt_001\\M-51b90b9d201a017df13d.out",
+    "run\\jobs\\M-51b90b9d201a017df13d\\attempt_002\\M-51b90b9d201a017df13d.out",
+    "run\\jobs\\M-53bcc7b6fb25c7fe6cd2\\attempt_001\\M-53bcc7b6fb25c7fe6cd2.out",
+    "run\\jobs\\M-865c2c963108f066ff0f\\attempt_001\\M-865c2c963108f066ff0f.out",
+    "run\\jobs\\M-9eefe44e9434ee878c6b\\attempt_001\\M-9eefe44e9434ee878c6b.out",
+    "run\\jobs\\M-ac2fdfc6c0e24732e75e\\attempt_001\\M-ac2fdfc6c0e24732e75e.out",
+    "run\\jobs\\M-affa149f661229f5865c\\attempt_001\\M-affa149f661229f5865c.out",
+    "run\\jobs\\M-fb18e1c93ebda1b24cd8\\attempt_001\\M-fb18e1c93ebda1b24cd8.out"
+  ],
+  "job_events": [
+    {
+      "at": "2026-12-25T06:28:40.892892+00:00",
+      "event": "launch",
+      "id": "M-0045db755619647ace83"
+    },
+    {
+      "at": "2026-12-25T06:29:54.959225+00:00",
+      "event": "finish",
+      "id": "M-0045db755619647ace83",
+      "returncode": 0,
+      "seconds": 74.1
+    },
+    {
+      "at": "2026-12-25T06:29:54.979377+00:00",
+      "event": "launch",
+      "id": "M-008bed536c6fcc1e813f"
+    },
+    {
+      "at": "2026-12-25T06:31:07.139804+00:00",
+      "event": "finish",
+      "id": "M-008bed536c6fcc1e813f",
+      "returncode": 0,
+      "seconds": 72.2
+    },
+    {
+      "at": "2026-12-25T06:31:07.159877+00:00",
+      "event": "launch",
+      "id": "M-17323aff94fd9368db5b"
+    },
+    {
+      "at": "2026-12-25T06:32:17.328149+00:00",
+      "event": "finish",
+      "id": "M-17323aff94fd9368db5b",
+      "returncode": 0,
+      "seconds": 70.2
+    },
+    {
+      "at": "2026-12-25T06:32:17.348526+00:00",
+      "event": "launch",
+      "id": "M-1d6f476a695fd89535c3"
+    },
+    {
+      "at": "2026-12-25T06:33:05.715945+00:00",
+      "event": "finish",
+      "id": "M-1d6f476a695fd89535c3",
+      "returncode": 0,
+      "seconds": 48.4
+    },
+    {
+      "at": "2026-12-25T06:33:05.736579+00:00",
+      "event": "launch",
+      "id": "M-51b90b9d201a017df13d"
+    },
+    {
+      "at": "2026-12-25T06:35:20.120488+00:00",
+      "event": "finish",
+      "id": "M-51b90b9d201a017df13d",
+      "returncode": 1,
+      "seconds": 134.4
+    },
+    {
+      "at": "2026-12-25T06:35:20.141731+00:00",
+      "event": "launch",
+      "id": "M-53bcc7b6fb25c7fe6cd2"
+    },
+    {
+      "at": "2026-12-25T06:36:35.937067+00:00",
+      "event": "finish",
+      "id": "M-53bcc7b6fb25c7fe6cd2",
+      "returncode": 0,
+      "seconds": 75.8
+    },
+    {
+      "at": "2026-12-25T06:36:35.972979+00:00",
+      "event": "launch",
+      "id": "M-865c2c963108f066ff0f"
+    },
+    {
+      "at": "2026-12-25T06:37:44.251458+00:00",
+      "event": "finish",
+      "id": "M-865c2c963108f066ff0f",
+      "returncode": 0,
+      "seconds": 68.3
+    },
+    {
+      "at": "2026-12-25T06:37:44.282335+00:00",
+      "event": "launch",
+      "id": "M-9eefe44e9434ee878c6b"
+    },
+    {
+      "at": "2026-12-25T06:38:51.976343+00:00",
+      "event": "finish",
+      "id": "M-9eefe44e9434ee878c6b",
+      "returncode": 0,
+      "seconds": 67.7
+    },
+    {
+      "at": "2026-12-25T06:38:51.997228+00:00",
+      "event": "launch",
+      "id": "M-ac2fdfc6c0e24732e75e"
+    },
+    {
+      "at": "2026-12-25T06:40:10.140078+00:00",
+      "event": "finish",
+      "id": "M-ac2fdfc6c0e24732e75e",
+      "returncode": 0,
+      "seconds": 78.1
+    },
+    {
+      "at": "2026-12-25T06:40:10.171607+00:00",
+      "event": "launch",
+      "id": "M-affa149f661229f5865c"
+    },
+    {
+      "at": "2026-12-25T06:41:27.945714+00:00",
+      "event": "finish",
+      "id": "M-affa149f661229f5865c",
+      "returncode": 0,
+      "seconds": 77.8
+    },
+    {
+      "at": "2026-12-25T06:41:29.324582+00:00",
+      "event": "launch",
+      "id": "M-51b90b9d201a017df13d"
+    },
+    {
+      "at": "2026-12-25T06:42:22.343523+00:00",
+      "event": "finish",
+      "id": "M-51b90b9d201a017df13d",
+      "returncode": 0,
+      "seconds": 53.0
+    },
+    {
+      "at": "2026-12-25T06:42:31.020505+00:00",
+      "event": "launch",
+      "id": "M-fb18e1c93ebda1b24cd8"
+    },
+    {
+      "at": "2026-12-25T06:43:26.156688+00:00",
+      "event": "finish",
+      "id": "M-fb18e1c93ebda1b24cd8",
+      "returncode": 0,
+      "seconds": 55.1
+    }
+  ]
+}

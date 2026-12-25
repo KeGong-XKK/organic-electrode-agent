@@ -1,0 +1,188 @@
+{
+  "a": [
+    {
+      "id": "S-376fcef08775f61d9f28",
+      "smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+      "role": "diacid",
+      "provenance": [
+        {
+          "source_kind": "user_supplied",
+          "input": {
+            "mode": "smiles",
+            "value": "O=C(O)c1ccc(C(=O)O)cc1"
+          }
+        }
+      ]
+    }
+  ],
+  "b": [
+    {
+      "id": "S-1bced32a59b44baa77ab",
+      "smiles": "NCCN",
+      "role": "diamine",
+      "provenance": [
+        {
+          "source_kind": "user_supplied",
+          "input": {
+            "mode": "smiles",
+            "value": "NCCN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S-1e1c32ca864ff0fb41b8",
+      "smiles": "NCCCN",
+      "role": "diamine",
+      "provenance": [
+        {
+          "source_kind": "user_supplied",
+          "input": {
+            "mode": "smiles",
+            "value": "NCCCN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S-d574ec25db044a05d1af",
+      "smiles": "NCCCCN",
+      "role": "diamine",
+      "provenance": [
+        {
+          "source_kind": "user_supplied",
+          "input": {
+            "mode": "smiles",
+            "value": "NCCCCN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S-10b307dfcb9b0b8ccc6f",
+      "smiles": "NCCCCCN",
+      "role": "diamine",
+      "provenance": [
+        {
+          "source_kind": "user_supplied",
+          "input": {
+            "mode": "smiles",
+            "value": "NCCCCCN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S-f771a8566f99c93ca295",
+      "smiles": "NCCCCCCN",
+      "role": "diamine",
+      "provenance": [
+        {
+          "source_kind": "user_supplied",
+          "input": {
+            "mode": "smiles",
+            "value": "NCCCCCCN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S-d94a2794ee65bd05ec94",
+      "smiles": "NCCCCCCCN",
+      "role": "diamine",
+      "provenance": [
+        {
+          "source_kind": "user_supplied",
+          "input": {
+            "mode": "smiles",
+            "value": "NCCCCCCCN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S-56c85bb00eba5d57c0e4",
+      "smiles": "NCCCCCCCCN",
+      "role": "diamine",
+      "provenance": [
+        {
+          "source_kind": "user_supplied",
+          "input": {
+            "mode": "smiles",
+            "value": "NCCCCCCCCN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S-f05b591ad209c39955cb",
+      "smiles": "NCCCCCCCCCN",
+      "role": "diamine",
+      "provenance": [
+        {
+          "source_kind": "user_supplied",
+          "input": {
+            "mode": "smiles",
+            "value": "NCCCCCCCCCN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S-614a6b796d328405c213",
+      "smiles": "Nc1ccc(N)cc1",
+      "role": "diamine",
+      "provenance": [
+        {
+          "source_kind": "user_supplied",
+          "input": {
+            "mode": "smiles",
+            "value": "Nc1ccc(N)cc1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S-80243c9637fc247a348c",
+      "smiles": "Nc1ccc(N)nc1",
+      "role": "diamine",
+      "provenance": [
+        {
+          "source_kind": "user_supplied",
+          "input": {
+            "mode": "smiles",
+            "value": "Nc1ncc(N)cc1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S-f27e1cea534e03d8cf65",
+      "smiles": "Cc1cc(N)ccc1N",
+      "role": "diamine",
+      "provenance": [
+        {
+          "source_kind": "user_supplied",
+          "input": {
+            "mode": "smiles",
+            "value": "Cc1cc(N)ccc1N"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S-05d1f3c1ea9c247c46d0",
+      "smiles": "Nc1ccc2cc(N)ccc2c1",
+      "role": "diamine",
+      "provenance": [
+        {
+          "source_kind": "user_supplied",
+          "input": {
+            "mode": "smiles",
+            "value": "Nc1ccc2cc(N)ccc2c1"
+          }
+        }
+      ]
+    }
+  ]
+}

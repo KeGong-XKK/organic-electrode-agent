@@ -1,0 +1,99 @@
+{
+  "rounds": [
+    {
+      "algorithm": "ridge",
+      "round": 1,
+      "selected": 1,
+      "accepted": 1,
+      "selected_ids": [
+        "M-fb18e1c93ebda1b24cd8"
+      ],
+      "predicted_gap_ev": [
+        13.978151
+      ],
+      "mae_ev": 0.24387970005449588,
+      "lowest_gap_ev": 14.222031021465629
+    },
+    {
+      "algorithm": "tanimoto_krr",
+      "round": 1,
+      "selected": 1,
+      "accepted": 1,
+      "selected_ids": [
+        "M-fb18e1c93ebda1b24cd8"
+      ],
+      "predicted_gap_ev": [
+        9.431989
+      ],
+      "mae_ev": 4.790042022504913,
+      "lowest_gap_ev": 14.222031021465629
+    },
+    {
+      "algorithm": "random_forest",
+      "round": 1,
+      "selected": 1,
+      "accepted": 1,
+      "selected_ids": [
+        "M-fb18e1c93ebda1b24cd8"
+      ],
+      "predicted_gap_ev": [
+        13.891046
+      ],
+      "mae_ev": 0.3309845594208678,
+      "lowest_gap_ev": 14.222031021465629
+    },
+    {
+      "algorithm": "extra_trees",
+      "round": 1,
+      "selected": 1,
+      "accepted": 1,
+      "selected_ids": [
+        "M-fb18e1c93ebda1b24cd8"
+      ],
+      "predicted_gap_ev": [
+        14.26779
+      ],
+      "mae_ev": 0.045759182048998426,
+      "lowest_gap_ev": 14.222031021465629
+    }
+  ],
+  "failure_policy": "global_shared_infeasible",
+  "global_cost": {
+    "unique_molecules_attempted": 11,
+    "unique_attempts": 12,
+    "accepted_unique": 11,
+    "failed_unique": 0,
+    "failed_attempts": 1,
+    "retried_molecules": 1
+  },
+  "branch_cost": [
+    {
+      "algorithm": "ridge",
+      "logical_queries": 11,
+      "accepted_owned": 11,
+      "failed_owned": 0,
+      "shared_labels_used": 1
+    },
+    {
+      "algorithm": "tanimoto_krr",
+      "logical_queries": 11,
+      "accepted_owned": 11,
+      "failed_owned": 0,
+      "shared_labels_used": 1
+    },
+    {
+      "algorithm": "random_forest",
+      "logical_queries": 11,
+      "accepted_owned": 11,
+      "failed_owned": 0,
+      "shared_labels_used": 1
+    },
+    {
+      "algorithm": "extra_trees",
+      "logical_queries": 11,
+      "accepted_owned": 11,
+      "failed_owned": 0,
+      "shared_labels_used": 1
+    }
+  ]
+}

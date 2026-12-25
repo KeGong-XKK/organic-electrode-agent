@@ -11,3 +11,10 @@ runs/
 *.fchk
 *.rwf
 *.joblib
+
+# E2E scratch/work directories (scripts, task/env, reports and run outputs stay tracked)
+e2e/*/g09_work/
+e2e/*/g09_scratch/
+e2e/*/simulated_work/
+e2e/*/simulated_scratch/
+e2e/*/run/**/gxx.*

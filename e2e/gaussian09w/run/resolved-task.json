@@ -1,0 +1,238 @@
+{
+  "schema_version": "0.2",
+  "name": "E2E real Gaussian 09W smoke test (TEST-ONLY simple method HF/STO-3G)",
+  "reaction_template": "diacid-diamine-amide-v1",
+  "components": {
+    "a": {
+      "role": "diacid",
+      "input": {
+        "mode": "smiles",
+        "value": "O=C(O)C(=O)O"
+      },
+      "max_candidates": 1
+    },
+    "b": {
+      "role": "diamine",
+      "input": {
+        "mode": "list",
+        "items": [
+          {
+            "mode": "smiles",
+            "value": "NCCN"
+          },
+          {
+            "mode": "smiles",
+            "value": "NCCCN"
+          },
+          {
+            "mode": "smiles",
+            "value": "NCCCCN"
+          },
+          {
+            "mode": "smiles",
+            "value": "NCC(C)CN"
+          },
+          {
+            "mode": "smiles",
+            "value": "NCC(C)(C)CN"
+          },
+          {
+            "mode": "smiles",
+            "value": "NCC(O)CN"
+          },
+          {
+            "mode": "smiles",
+            "value": "Nc1ccc(N)cc1"
+          },
+          {
+            "mode": "smiles",
+            "value": "Nc1ncc(N)cc1"
+          },
+          {
+            "mode": "smiles",
+            "value": "Nc1cc(N)sc1"
+          },
+          {
+            "mode": "smiles",
+            "value": "Nc1cc(N)oc1"
+          },
+          {
+            "mode": "smiles",
+            "value": "NC1CCCCC1N"
+          }
+        ]
+      },
+      "max_candidates": 11
+    }
+  },
+  "discovery": {
+    "provider": "pubchem",
+    "max_requests": 100,
+    "max_retries": 3,
+    "use_cache": true
+  },
+  "model": {
+    "template": "ab-amide-open-v1",
+    "stereochemistry": "preserve_and_flag_unspecified",
+    "max_products_per_pair": 4,
+    "num_conformers": 1,
+    "seed": 12020
+  },
+  "quantum": {
+    "method": "HF",
+    "basis": "STO-3G",
+    "dispersion": null,
+    "solvation": null,
+    "charge": 0,
+    "multiplicity": 1,
+    "optimization_max_cycles": 30,
+    "optimization_convergence": "loose",
+    "optimization_hessian": "initial",
+    "frequency": false
+  },
+  "budget": {
+    "max_candidates": 11,
+    "max_job_submissions": 30,
+    "max_concurrent_jobs": 1,
+    "max_retries_per_molecule": 1
+  },
+  "screening": {
+    "mode": "active_learning",
+    "objective": "minimize_gap",
+    "initial_samples": 10,
+    "batch_size": 2,
+    "max_rounds": 1,
+    "acquisition": "lowest_predicted_gap",
+    "branch_policy": "independent_shared_dft",
+    "failure_policy": "global_shared_infeasible",
+    "algorithms": [
+      "ridge",
+      "tanimoto_krr",
+      "random_forest",
+      "extra_trees"
+    ],
+    "initial_samples_policy": "auto_from_candidate_count",
+    "batch_size_policy": "auto_from_candidate_count"
+  },
+  "execution": {
+    "mode": "execute",
+    "environment": null
+  },
+  "task_kind": "design_request",
+  "resolution": {
+    "mode": "hybrid",
+    "allow_template_defaults": true,
+    "explicit_overrides": {},
+    "on_ambiguity": "record_alternatives_and_ask",
+    "connection_source": "user_specified",
+    "evidence": [
+      {
+        "kind": "user",
+        "note": "User specified diacid-diamine-amide-v1 and a TEST-ONLY simple HF/STO-3G protocol to verify the pipeline with local Gaussian 09W; real protocols must come from the user or reviewed literature."
+      }
+    ]
+  },
+  "references": [],
+  "resolved_template": {
+    "definition": {
+      "schema_version": "0.1",
+      "template_id": "diacid-diamine-amide-v1",
+      "model_id": "ab-amide-open-v1",
+      "title": "Diacid-diamine amide finite A-B model (terminal COOH/NH2 preserved)",
+      "roles": {
+        "a": {
+          "label": "diacid",
+          "site_smarts": "[CX3](=[OX1])[OX2H1]",
+          "site_atoms": {
+            "c": 0,
+            "o": 1,
+            "oh": 2
+          },
+          "required_sites": 2,
+          "constraints": {
+            "disjoint_sites": true,
+            "ring_atoms": [],
+            "ring_sizes": [],
+            "exclude_smarts": []
+          },
+          "class_queries": {}
+        },
+        "b": {
+          "label": "diamine",
+          "site_smarts": "[N;X3;H2;+0]-[#6]",
+          "site_atoms": {
+            "n": 0,
+            "c": 1
+          },
+          "required_sites": 2,
+          "constraints": {
+            "disjoint_sites": true,
+            "ring_atoms": [],
+            "ring_sizes": [],
+            "exclude_smarts": [
+              "[N]-[C,S,P](=[O,S,N])"
+            ]
+          },
+          "class_queries": {
+            "aromatic_primary_diamine": {
+              "kind": "smarts",
+              "query": "[NX3;H2]-c.[NX3;H2]-c"
+            }
+          }
+        }
+      },
+      "coupling": {
+        "operations": [
+          {
+            "op": "bond",
+            "between": [
+              "b.n",
+              "a.c"
+            ],
+            "order": 1
+          },
+          {
+            "op": "delete_atom",
+            "target": "a.oh"
+          },
+          {
+            "op": "set_hydrogens",
+            "target": "b.n",
+            "count": 1
+          }
+        ],
+        "formula_delta": {
+          "H": -2,
+          "O": -1
+        }
+      },
+      "capping": {
+        "a": [],
+        "b": []
+      },
+      "formula_delta": {
+        "H": -2,
+        "O": -1
+      },
+      "trace": {
+        "retained_amine_map": "b.coupled.n",
+        "carbonyl_c_map": "a.coupled.c"
+      },
+      "validation_examples": [
+        {
+          "a": "O=C(O)CCC(=O)O",
+          "b": "NCCN",
+          "expected_formula": "C6H12N2O3"
+        },
+        {
+          "a": "O=C(O)c1ccc(C(=O)O)cc1",
+          "b": "Nc1ccc(N)cc1",
+          "expected_formula": "C14H12N2O3"
+        }
+      ],
+      "notes": ""
+    },
+    "source": "builtin:diacid-diamine-amide-v1.json",
+    "digest": "6cc3528b1c275e9ae12502ea1cb2c609710e8861c01d05ee5e4b8cd42d5e97d6"
+  }
+}

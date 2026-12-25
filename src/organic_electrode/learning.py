@@ -104,19 +104,45 @@ def matrix(rows):
     return np.asarray(vectors, dtype=np.float32), fps
 
 
-def diverse_initial(rows, size):
+def diverse_extend(rows, count, seed_rows=()):
+    """Deterministically choose ``count`` rows by farthest-first diversity seeded by existing rows."""
+    need(count >= 0, "count must be non-negative")
+    rows = sorted(rows, key=lambda r: r["id"])
+    seed_rows = sorted(seed_rows, key=lambda r: r["id"])
+    need(len(rows) >= count, f"Insufficient candidates: {len(rows)} < requested {count}")
+    if count == 0:
+        return []
+    combined = seed_rows + rows
+    _, fps = matrix(combined)
+    offset = len(seed_rows)
+    distance = np.ones(len(combined))
+    blocked = set()
+    for index in range(offset):
+        similarity = DataStructs.BulkTanimotoSimilarity(fps[index], fps)
+        distance = np.minimum(distance, 1 - np.asarray(similarity))
+        blocked.add(index)
+    distance[list(blocked)] = -1
+    chosen = []
+    available = np.arange(offset, len(combined))
+    while len(chosen) < count:
+        index = int(available[int(np.argmax(distance[available]))])
+        chosen.append(index)
+        similarity = DataStructs.BulkTanimotoSimilarity(fps[index], fps)
+        distance = np.minimum(distance, 1 - np.asarray(similarity))
+        distance[list(blocked) + chosen] = -1
+    return [rows[index - offset]["id"] for index in chosen]
+
+
+def diverse_initial(rows, size, seed_ids=()):
     """Deterministic farthest-first sampling on full product fingerprints."""
     need(len(rows) >= size, f"Insufficient candidates: {len(rows)} < initial_samples={size}")
-    rows = sorted(rows, key=lambda r: r["id"])
-    _, fps = matrix(rows)
-    selected = [0]
-    distance = np.ones(len(rows))
-    while len(selected) < size:
-        sim = DataStructs.BulkTanimotoSimilarity(fps[selected[-1]], fps)
-        distance = np.minimum(distance, 1 - np.asarray(sim))
-        distance[selected] = -1
-        selected.append(int(np.argmax(distance)))
-    return [rows[i]["id"] for i in selected]
+    seeds = list(dict.fromkeys(seed_ids))
+    need(len(seeds) <= size, "seed_ids exceed requested size")
+    by_id = {row["id"]: row for row in rows}
+    need(all(identifier in by_id for identifier in seeds), "Unknown seed_ids")
+    seed_rows = [by_id[identifier] for identifier in seeds]
+    remaining = [row for row in rows if row["id"] not in set(seeds)]
+    return seeds + diverse_extend(remaining, size - len(seeds), seed_rows=seed_rows)
 
 
 def train_predict(rows, labels, algorithm, workers=1):

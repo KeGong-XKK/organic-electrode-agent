@@ -1,0 +1,8 @@
+{
+  "initial_samples": 10,
+  "batch_size": 2,
+  "max_rounds": 2,
+  "ready_candidates": 12,
+  "initial_samples_policy": "auto_from_candidate_count",
+  "batch_size_policy": "auto_from_candidate_count"
+}

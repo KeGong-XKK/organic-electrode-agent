@@ -10,15 +10,19 @@ python -m pytest -q
 测试覆盖：
 
 - `tests/test_chemistry.py`：多二酐/多二胺 A–B 构建、元素守恒与封端映射、NTCDA 回归结构、PMDA 分子式、非对称方向、无效胺/重叠位点拒绝、构象有限性与图保持。
+- `tests/test_templates.py`：5 个内置声明式模板示例、新模板端基保留、schema/操作/位点/计量反例、模板自动匹配与歧义、`oea template validate` 报告、旧接口兼容。
+- `tests/test_utils.py`：Windows 长路径原子写、SQLite 连接关闭后可重命名。
 - `tests/test_parser.py`：Gaussian 日志验收/拒绝（route、元素顺序、截断、标题、G16/G09 正常终止、重复终止）与步数超限坐标恢复。
-- `tests/test_pipeline.py`：`SimulatedExecutor` 模拟器端到端四分支主动学习循环与 resume、未知提交阻塞重试、`prepare_only` 阻止提交、终态失败不阻塞流程与报告。
-- `tests/test_config.py`：auto 模板推断与来源记录、manual 不猜测、显式覆盖优先、算法选择/预算校验、环境校验（未配置/冲突/凭据/交互认证）。
-- `tests/test_discovery.py`：单体校验/去重/来源保留/截断、类别查询 SMARTS 端点与属性解析、未知类别拒绝。
-- `tests/test_literature.py`：页级文本与证据抽取、候选值/冲突、缺失文件拒绝、不自动解析协议。
-- `tests/test_execution.py`：Slurm/PBS 脚本指令、调度参数注入拒绝、SSH 目标校验。
-- `tests/test_cli.py`：`oea capabilities` 输出、最小 auto 任务 `plan` 与来源记录。
+- `tests/test_pipeline.py`：`SimulatedExecutor` 模拟器端到端四分支主动学习循环与 resume、未知提交阻塞重试、`prepare_only` 阻止提交、终态失败不阻塞流程与报告、初始集终态失败自动补样、按实际候选数自适应主动学习规模（`screening-report.json`）、独立运行实例 ID、仅 execution.mode 的授权转换、失败策略成本报告、合并重复产物计数、自定义模板准备流程。
+- `tests/test_config.py`：auto 模板推断与来源记录、manual 不猜测、显式覆盖优先、显式/自定义模板与角色校验、连接来源优先级与证据校验、算法/预算/失败策略校验、主动学习 auto 初始/批量规模规则、可选 `optimization_convergence`/`optimization_hessian` route 生成、环境校验（未配置/冲突/凭据/交互认证/Gaussian 输入模式）。
+- `tests/test_discovery.py`：单体校验/去重/来源保留/截断、类别查询 SMARTS 端点与属性解析、未知类别拒绝、漏斗统计、大批量增量多样性选样。
+- `tests/test_literature.py`：页级文本与证据抽取、候选值/冲突、缺失文件拒绝、不自动解析协议、括号记号 `6-31G(d,p)`/`D3(BJ)` 提取、未检出状态语义。
+- `tests/test_execution.py`：Slurm/PBS 脚本指令、调度参数注入拒绝、SSH 目标校验、传输异常与远端缺失区分、目标目录已存在拒绝、Windows Gaussian `input_mode=file_args` 参数与 `GAUSS_EXEDIR`/`GAUSS_SCRDIR` 设置。
+- `tests/test_cli.py`：`oea capabilities`（含模板列表）输出、最小 auto 任务 `plan` 与来源记录、`oea templates`、`oea template validate`。
 
-模拟器测试不调用真实 Gaussian；真实 Gaussian 日志验收需要使用者用自己环境的小样本试算确认。
+当前完整套件为 82 项测试。2026-12-25 在项目内保留了两套端到端记录（详见 `e2e/README.md`）：`e2e/simulated/`（模拟执行器流程验证）与 `e2e/gaussian09w/`（本机真实 Gaussian 09W 小规模测试，测试任务显式采用 HF/STO-3G + Loose + CalcFC 仅用于加速流程验证；正式任务的方法必须由用户或文献指定）。两套目录都保存了主动学习 `branches/<algorithm>/{round_001,final}/`、`round-comparison.json` 与 `report.md`。
+
+模拟器测试不调用真实 Gaussian，且树模型测试缩减树数；它们只验证流程，不等于真实 SSH/PBS/Slurm/Gaussian 端到端验证。真实 Gaussian 日志验收需要使用者用自己环境的小样本试算确认。若本机无 Gaussian，端到端测试必须明确标注为模拟并在报告中说明限制。
 
 ## 离线设计文件检查
 

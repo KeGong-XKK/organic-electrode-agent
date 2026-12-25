@@ -1,0 +1,17 @@
+{
+  "template_id": "diacid-diamine-amide-v1",
+  "model_id": "ab-amide-open-v1",
+  "candidate_count": 12,
+  "pairs_considered": 12,
+  "truncated": true,
+  "cv_axis": "b",
+  "groups": 4,
+  "funnel": {
+    "pairs_considered": 12,
+    "pair_failures": 0,
+    "unique_products": 12,
+    "selected": 12,
+    "merged_duplicate_products": 0,
+    "truncated": true
+  }
+}
