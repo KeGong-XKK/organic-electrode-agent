@@ -141,7 +141,7 @@ oea literature 你的任务.json --output runs/demo-literature
 
 3. 看 `runs/demo-literature/` 下的逐页 `.txt` 和 `method-evidence.json`（页码、图表号、摘录、候选方法/基组/溶剂、冲突项），把确认的设置写入任务 JSON 的 `resolution.explicit_overrides`，再正常运行前面的流程。
 
-如果用户没有指定连接/封端方式：提供了参考文献时 Agent 先运行 `oea literature`、阅读页码/摘录并据文献确定连接与封端（在 `resolution.connection_source` / `resolution.evidence` 记录依据）；没有参考文献时 Agent 联网检索相关计算建模惯例并记录来源证据；只有都无法确定时才回退到角色唯一匹配的内置模板并明确告知。
+如果没有指定连接/封端方式：提供了参考文献时 Agent 先运行 `oea literature`、阅读页码/摘录并据文献确定连接与封端（在 `resolution.connection_source` / `resolution.evidence` 记录依据）；没有参考文献时 Agent 联网检索相关计算建模惯例并记录来源证据；只有都无法确定时才回退到角色唯一匹配的内置模板。
 
 仓库自带一个可直接试的文献示例（示例文本为合成的演示文本，不是真实论文）：
 
@@ -167,22 +167,6 @@ oea literature examples/literature-example.json --output runs/lit-demo
 | `python scripts/validate_design.py` | 离线检查示例和环境文件 |
 
 其他步骤命令：`oea plan`、`oea discover`、`oea build`、`oea prepare`、`oea submit`、`oea collect`、`oea advance`、`oea restart`、`oea reconcile`。
-
-## 重要说明
-
-- 要构建的候选分子数由用户明确指定（`budget.max_candidates`），程序不会自行猜测；“构建分子数”和“Gaussian 提交次数预算”是两回事，后者由 `budget.max_job_submissions` 控制。
-- 主动学习初始规模与每轮批量可省略/写 `"auto"`：引擎在构建并生成几何后按实际可用候选数 N 自动调整（N=10 取 10，否则 `min(max(10, ceil(0.4N)), N-1)`，批量 `max(1, min(10, ceil(0.1N)))`），结果写入 `screening-report.json` 与 `report.md`；如果实际候选数 <10 会明确报错。
-- 正式任务的计算方法必须由用户指定或来自核实文献；测试用简化协议（如 HF/STO-3G + Loose + CalcFC）只用于流程验证，不能作为科学结论。
-- PubChem 数据库检索结果多于构建数量时，会按不同骨架类型（Murcko 骨架）+ Morgan 指纹多样性挑选，而不是简单取前几个；用户自己列出的 SMILES 清单保持原顺序。
-- 内置 5 个声明式模板：`dianhydride-diamine-imidization-v1`（旧 `ab-nh-ch-capped-v1`，二酐侧 N–H、二胺侧 C–H）、`diacid-diamine-amide-v1`、`dialdehyde-diamine-imine-v1`、`diisocyanate-diol-urethane-v1`、`diacid-diol-ester-v1`；新模板默认保留未反应端基。自定义模板通过任务 `template_files` 引用，由 `oea template validate` 校验，引擎只执行声明式 JSON，不执行生成代码。
-- 旧 N–H/C–H 封端会删除二胺第二个氨基并补 H，因此邻/间/对苯二胺得到同一产物；样本数按唯一计算结构统计（见 `build-report.json` 的 `merged_duplicate_products`）。
-- 默认四算法；用户指定算法列表时只运行指定算法。至少 10 个有效标签且至少 2 个骨架分组才会训练。
-- 仅支持中性闭壳层单重态和单段几何优化；未做频率计算时 `minimum_verified=false`。
-- 真实 Gaussian 16/09 端到端实算未在仓库自动化测试中验证；请先用小预算试算。Windows Gaussian 09W/16W 本地执行需在环境配置中设置 `gaussian.input_mode: "file_args"`（`g09.exe input.gjf output.out`）与 `gaussian.executable_dir`（或由可执行文件绝对路径推导 `GAUSS_EXEDIR`）。
-- 文献正则提取只是线索，需要 Agent/人结合原文页码复核；未检出状态为 `not_detected_in_extracted_text`（`absence_verified=false`），不等于论文未报告。
-- 四分支主动学习在 `failure_policy=global_shared_infeasible` 下共享去重 DFT 尝试与全局终态失败集合；`round-comparison.json` / `report.md` 报告分支逻辑查询与全局实际成本。
-- PubChem 检索是有界的候选快照（`MaxRecords`/`max_requests`），报告 `funnel` 漏斗统计，不代表覆盖 PubChem 全部单体。
-- 初始集因终态失败不足时会自动补样；`execution.mode` 从 `prepare_only` 改为 `execute` 可在原运行目录重新 `plan`/`run`，其他配置变更需新目录。
 
 ## 完整文档
 
